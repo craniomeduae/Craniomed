@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+Keep CRANIOMED's public one-page experience on the index route, the visitor chat UI in a client component, and Gateway-backed streaming in a server route; chat history remains in browser memory only for the current visit.
