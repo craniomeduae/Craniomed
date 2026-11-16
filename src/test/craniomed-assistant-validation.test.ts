@@ -7,8 +7,17 @@ import {
   assistantRequestSchema,
   prepareAssistantHistory,
 } from "@/lib/craniomed-assistant-validation";
+import { services } from "@/lib/craniomed-content";
 
 describe("CRANIOMED assistant request limits", () => {
+  it("lists only the three confirmed CRANIOMED services", () => {
+    expect(services.map((service) => service.name)).toEqual([
+      "EEG",
+      "Intraoperative Neuromonitoring",
+      "Polysomnography",
+    ]);
+  });
+
   it("accepts a message at the 4,000-character limit and rejects one above it", () => {
     const accepted = "a".repeat(MAX_ASSISTANT_MESSAGE_CHARACTERS);
     const rejected = `${accepted}a`;
@@ -35,10 +44,7 @@ describe("CRANIOMED assistant request limits", () => {
     ).toBe(true);
     expect(
       assistantRequestSchema.safeParse({
-        messages: Array.from(
-          { length: MAX_ASSISTANT_MESSAGES + 1 },
-          () => message,
-        ),
+        messages: Array.from({ length: MAX_ASSISTANT_MESSAGES + 1 }, () => message),
       }).success,
     ).toBe(false);
   });
@@ -51,12 +57,25 @@ describe("CRANIOMED assistant request limits", () => {
     ];
     const recent = prepareAssistantHistory(messages);
 
-    expect(
-      recent.reduce((total, item) => total + item.content.length, 0),
-    ).toBeLessThanOrEqual(MAX_ASSISTANT_HISTORY_CHARACTERS);
-    expect(recent.at(-1)?.content).toBe("latest");
-    expect(recent.some((item) => item.content === messages[0]?.content)).toBe(
-      false,
+    expect(recent.reduce((total, item) => total + item.content.length, 0)).toBeLessThanOrEqual(
+      MAX_ASSISTANT_HISTORY_CHARACTERS,
     );
+    expect(recent.at(-1)?.content).toBe("latest");
+    expect(recent.some((item) => item.content === messages[0]?.content)).toBe(false);
+  });
+
+  it("accepts exactly 12,000 conversation characters and rejects one more", () => {
+    const accepted = {
+      messages: [
+        { role: "user" as const, content: "a".repeat(6_000) },
+        { role: "assistant" as const, content: "b".repeat(6_000) },
+      ],
+    };
+    const rejected = {
+      messages: [...accepted.messages, { role: "user" as const, content: "c" }],
+    };
+
+    expect(assistantRequestSchema.safeParse(accepted).success).toBe(true);
+    expect(assistantRequestSchema.safeParse(rejected).success).toBe(false);
   });
 });

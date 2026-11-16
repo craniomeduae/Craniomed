@@ -24,21 +24,14 @@ export const assistantRequestSchema = z
     "Conversation history is too long.",
   );
 
-export type AssistantChatMessage = z.infer<
-  typeof assistantRequestSchema
->["messages"][number];
+export type AssistantChatMessage = z.infer<typeof assistantRequestSchema>["messages"][number];
 
-export function prepareAssistantHistory(
-  messages: AssistantChatMessage[],
-): AssistantChatMessage[] {
+export function prepareAssistantHistory(messages: AssistantChatMessage[]): AssistantChatMessage[] {
   const recent: AssistantChatMessage[] = [];
   let characterTotal = 0;
 
   for (const message of messages.slice(-MAX_ASSISTANT_MESSAGES).reverse()) {
-    if (
-      characterTotal + message.content.length >
-      MAX_ASSISTANT_HISTORY_CHARACTERS
-    ) {
+    if (characterTotal + message.content.length > MAX_ASSISTANT_HISTORY_CHARACTERS) {
       continue;
     }
 

@@ -1,23 +1,598 @@
+import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
+import { Button } from "@/components/ui/button";
+import { services } from "@/lib/craniomed-content";
+import logoMark from "@/assets/craniomed-symbol.png.asset.json";
+import logoWordmark from "@/assets/craniomed-wordmark.png.asset.json";
+import heroBrain from "@/assets/neural-signal-hero.jpg";
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  AudioLines,
+  BrainCircuit,
+  Clock3,
+  Menu,
+  Moon,
+  Plus,
+  Radio,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "CRANIOMED | Neurophysiology Solutions" },
+      {
+        name: "description",
+        content:
+          "Explore CRANIOMED’s confirmed neurophysiology services: EEG, intraoperative neuromonitoring, and polysomnography.",
+      },
+      { property: "og:title", content: "CRANIOMED | Neurophysiology Solutions" },
+      {
+        property: "og:description",
+        content:
+          "General information about EEG, intraoperative neuromonitoring, and polysomnography services from CRANIOMED.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Reveal({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -28px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
+      className={`reveal ${visible ? "is-visible" : ""} ${delay ? `reveal-delay-${delay}` : ""} ${className ?? ""}`}
+      ref={ref}
     >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+      {children}
     </div>
+  );
+}
+
+function SectionHeading({
+  index,
+  eyebrow,
+  title,
+  description,
+  light = false,
+  titleId,
+}: {
+  index: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  light?: boolean;
+  titleId?: string;
+}) {
+  return (
+    <div className={`section-heading ${light ? "section-heading-light" : ""}`}>
+      <div>
+        <p className="section-eyebrow">
+          <span />
+          {eyebrow}
+        </p>
+        <h2 id={titleId}>{title}</h2>
+        <p className="section-intro">{description}</p>
+      </div>
+      <span className="section-index" aria-hidden="true">
+        {index}
+      </span>
+    </div>
+  );
+}
+
+function BrandLogo({ compact = false }: { compact?: boolean }) {
+  return (
+    <a
+      className={`brand-lockup ${compact ? "brand-lockup-compact" : ""}`}
+      href="#top"
+      aria-label="CRANIOMED home"
+    >
+      <img alt="" className="brand-symbol" height={52} src={logoMark.url} width={52} />
+      <img
+        alt="CRANIOMED"
+        className="brand-wordmark"
+        height={32}
+        src={logoWordmark.url}
+        width={205}
+      />
+    </a>
+  );
+}
+
+function SignalGraphic() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="hero-signal"
+      fill="none"
+      preserveAspectRatio="none"
+      viewBox="0 0 900 180"
+    >
+      <path
+        className="signal-line"
+        d="M0 96h112l30-1 24 2 24-3h75l20-2 18-56 17 121 23-63 21 5 24-3 24-57 20 111 23-57h110l23-2h115l18 2h98"
+        pathLength="1200"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+      />
+      <circle className="signal-beacon" cx="551" cy="97" fill="currentColor" r="4" />
+      <path d="M0 151H900" className="signal-baseline" />
+    </svg>
+  );
+}
+
+function ServiceIllustration({ type }: { type: (typeof services)[number]["visual"] }) {
+  if (type === "signal") {
+    return (
+      <div className="service-illustration service-illustration-signal" aria-hidden="true">
+        <div className="service-illustration-label">
+          <AudioLines />
+          <span>EEG</span>
+          <span className="service-illustration-dot" />
+        </div>
+        <svg viewBox="0 0 340 96" fill="none">
+          <path
+            className="service-signal-line"
+            d="M0 47h42l14 1 14-2h40l16-1 9-26 10 55 13-30 12 4h32l12-27 13 56 13-28h45l17-2h28"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <div className="service-illustration-footer">
+          <span>ILLUSTRATIVE TRACE</span>
+          <span>01—03</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "network") {
+    return (
+      <div className="service-illustration service-illustration-network" aria-hidden="true">
+        <svg viewBox="0 0 340 132" fill="none">
+          <path
+            d="M39 67h47l24-35h55l27 36h54l25-38h30M39 67h51l23 34h54l27-33h59l26 29h25M86 67h139"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M110 32v70M165 32v70M192 68h75M246 30v72"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="3 6"
+          />
+          <circle cx="39" cy="67" r="6" />
+          <circle cx="86" cy="32" r="5" />
+          <circle cx="86" cy="67" r="6" />
+          <circle cx="110" cy="101" r="5" />
+          <circle cx="165" cy="32" r="6" />
+          <circle cx="165" cy="101" r="5" />
+          <circle cx="192" cy="68" r="7" />
+          <circle cx="246" cy="30" r="6" />
+          <circle cx="267" cy="67" r="6" />
+          <circle cx="296" cy="38" r="5" />
+          <circle cx="296" cy="96" r="5" />
+        </svg>
+        <div className="service-illustration-footer">
+          <span>NEURAL PATHWAYS</span>
+          <span>02—03</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="service-illustration service-illustration-sleep" aria-hidden="true">
+      <div className="sleep-orbit">
+        <Moon />
+        <span />
+        <i />
+      </div>
+      <svg viewBox="0 0 340 72" fill="none">
+        <path
+          d="M0 30c15 0 15 2 28 2s17-7 29-7 17 12 30 12 15-11 28-11 17 9 29 9 17-16 30-16 16 24 30 24 16-9 29-9 16 8 29 8 18-10 29-10 17 3 30 3 18-5 29-5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path d="M0 53h340" stroke="currentColor" strokeWidth="1" strokeDasharray="2 6" />
+      </svg>
+      <div className="service-illustration-footer">
+        <span>ILLUSTRATIVE SLEEP TRACE</span>
+        <span>03—03</span>
+      </div>
+    </div>
+  );
+}
+
+function Index() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [formMessage, setFormMessage] = useState("");
+
+  function handleEnquiry(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFormMessage(
+      "No enquiry destination is configured. Your message has not been sent or saved. Please contact CRANIOMED through a verified channel.",
+    );
+  }
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
+  return (
+    <main id="top" className="site-shell">
+      <header className="site-header">
+        <div className="header-inner">
+          <BrandLogo />
+          <nav
+            aria-label="Main navigation"
+            className={`desktop-nav ${menuOpen ? "desktop-nav-open" : ""}`}
+          >
+            <a href="#services" onClick={closeMenu}>
+              Services
+            </a>
+            <a href="#approach" onClick={closeMenu}>
+              Approach
+            </a>
+            <a href="#assistant" onClick={closeMenu}>
+              Information assistant
+            </a>
+            <a href="#contact" onClick={closeMenu}>
+              Enquiries
+            </a>
+          </nav>
+          <div className="header-actions">
+            <a className="header-contact" href="#contact">
+              Contact <ArrowUpRight aria-hidden="true" />
+            </a>
+            <Button
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              className="mobile-menu-button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              size="icon"
+              type="button"
+              variant="outline"
+            >
+              {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <section className="hero-section" aria-labelledby="hero-title">
+        <div className="hero-art" aria-hidden="true">
+          <img alt="" fetchPriority="high" height={1024} src={heroBrain} width={1280} />
+          <div className="hero-art-fade" />
+          <div className="hero-art-caption">
+            <span>ILLUSTRATIVE SIGNAL</span>
+            <span>FIG. 01 / CRANIOMED</span>
+          </div>
+        </div>
+        <div className="hero-content">
+          <p className="hero-kicker">
+            <span className="hero-kicker-dot" /> NEUROPHYSIOLOGY SOLUTIONS{" "}
+            <span className="hero-kicker-rule" />
+          </p>
+          <h1 id="hero-title">
+            EEG. Monitoring.
+            <br />
+            <span>Sleep studies.</span>
+          </h1>
+          <p className="hero-copy">
+            Explore CRANIOMED’s neurophysiology services, from brain-wave recording to monitoring
+            during surgery and sleep studies.
+          </p>
+          <div className="hero-actions">
+            <Button asChild className="hero-primary-button" size="lg" variant="signal">
+              <a href="#services">
+                Explore our services <ArrowRight aria-hidden="true" />
+              </a>
+            </Button>
+            <a className="hero-secondary-link" href="#contact">
+              Make an enquiry <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+          <div className="hero-note">
+            <ShieldCheck aria-hidden="true" />
+            <span>General information on neurophysiology services</span>
+          </div>
+        </div>
+        <SignalGraphic />
+        <a href="#services" className="hero-scroll-cue">
+          <span>SCROLL TO EXPLORE</span>
+          <ArrowDown aria-hidden="true" />
+        </a>
+        <div className="hero-side-index" aria-hidden="true">
+          <span>CRANIOMED</span>
+          <span>01 / 04</span>
+        </div>
+      </section>
+
+      <section
+        className="services-section section-pad"
+        id="services"
+        aria-labelledby="services-title"
+      >
+        <div className="section-container">
+          <Reveal>
+            <SectionHeading
+              description="Three confirmed services. Each works with physiological signals to support clinical evaluation."
+              eyebrow="WHAT WE DO"
+              index="01"
+              title="Neurophysiology services."
+              titleId="services-title"
+            />
+          </Reveal>
+          <div className="service-grid">
+            {services.map((service, index) => (
+              <Reveal className="service-reveal" delay={index * 100} key={service.id}>
+                <article className="service-item">
+                  <ServiceIllustration type={service.visual} />
+                  <div className="service-body">
+                    <div className="service-meta">
+                      <span>SERVICE {service.number}</span>
+                      <span className="service-meta-line" />
+                    </div>
+                    <h3>{service.name}</h3>
+                    <p className="service-fullname">{service.fullName}</p>
+                    <p className="service-description">{service.description}</p>
+                    <a className="service-link" href="#contact">
+                      Ask about this service <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="approach-section" id="approach" aria-labelledby="approach-title">
+        <div className="approach-visual" aria-hidden="true">
+          <img alt="" height={1024} loading="lazy" src={heroBrain} width={1280} />
+          <div className="approach-visual-grid" />
+          <div className="approach-readout">
+            <span>ILLUSTRATIVE VISUAL</span>
+            <AudioLines />
+            <span>NOT CLINICAL DATA</span>
+          </div>
+          <div className="approach-coordinate">
+            CONCEPTUAL NEUROSCIENCE
+            <br />
+            VISUALIZATION
+          </div>
+        </div>
+        <div className="approach-content">
+          <Reveal>
+            <p className="section-eyebrow">
+              <span /> NEUROPHYSIOLOGY IN CONTEXT
+            </p>
+            <h2 id="approach-title">
+              Understanding
+              <br />
+              <span>what studies measure.</span>
+            </h2>
+            <p className="approach-copy">
+              Neurophysiology studies record or monitor signals from the nervous system and related
+              body functions. The right study depends on the clinical question and the care team’s
+              evaluation.
+            </p>
+            <div className="approach-points">
+              <div className="approach-point">
+                <span>01</span>
+                <div>
+                  <h3>Record</h3>
+                  <p>Capture relevant physiological activity over time.</p>
+                </div>
+                <Radio aria-hidden="true" />
+              </div>
+              <div className="approach-point">
+                <span>02</span>
+                <div>
+                  <h3>Monitor</h3>
+                  <p>Observe selected signals in the context of a procedure or study.</p>
+                </div>
+                <BrainCircuit aria-hidden="true" />
+              </div>
+              <div className="approach-point">
+                <span>03</span>
+                <div>
+                  <h3>Evaluate</h3>
+                  <p>Clinical interpretation belongs with qualified care professionals.</p>
+                </div>
+                <ShieldCheck aria-hidden="true" />
+              </div>
+            </div>
+            <a className="approach-link" href="#contact">
+              Discuss a service enquiry <ArrowRight aria-hidden="true" />
+            </a>
+          </Reveal>
+        </div>
+      </section>
+
+      <section
+        className="assistant-section section-pad"
+        id="assistant"
+        aria-labelledby="assistant-title"
+      >
+        <div className="section-container">
+          <Reveal>
+            <SectionHeading
+              description="A starting point for general service information. Personal health questions belong with a clinician."
+              eyebrow="VISITOR INFORMATION"
+              index="03"
+              title="Questions about our services?"
+              titleId="assistant-title"
+            />
+          </Reveal>
+          <Reveal>
+            <div>
+              <WebsiteAssistant />
+            </div>
+          </Reveal>
+          <p className="assistant-caution">
+            <ShieldCheck aria-hidden="true" /> This assistant provides general information only. It
+            does not diagnose or recommend treatment.
+          </p>
+        </div>
+      </section>
+
+      <section className="enquiry-section section-pad" id="contact" aria-labelledby="contact-title">
+        <div className="section-container enquiry-layout">
+          <Reveal>
+            <div className="enquiry-intro">
+              <p className="section-eyebrow">
+                <span /> GET IN TOUCH
+              </p>
+              <h2 id="contact-title">
+                Let’s start
+                <br />a conversation.
+              </h2>
+              <p>
+                For questions about EEG, intraoperative neuromonitoring, or polysomnography, share a
+                general enquiry.
+              </p>
+              <div className="enquiry-note">
+                <Clock3 aria-hidden="true" />
+                <span>Response times and availability have not been provided.</span>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <form className="enquiry-form" onSubmit={handleEnquiry}>
+              <div className="form-topline">
+                <span>ENQUIRY FORM</span>
+                <span>01 / CRANIOMED</span>
+              </div>
+              <label className="form-field">
+                <span>Your name</span>
+                <input
+                  autoComplete="name"
+                  maxLength={120}
+                  name="name"
+                  placeholder="Name"
+                  required
+                />
+              </label>
+              <label className="form-field">
+                <span>Email address</span>
+                <input
+                  autoComplete="email"
+                  maxLength={254}
+                  name="email"
+                  placeholder="name@example.com"
+                  required
+                  type="email"
+                />
+              </label>
+              <label className="form-field">
+                <span>How can we help?</span>
+                <textarea
+                  maxLength={2_000}
+                  name="message"
+                  placeholder="Please keep messages general—do not include private health information."
+                  required
+                  rows={4}
+                />
+              </label>
+              <Button className="enquiry-submit" type="submit" variant="default">
+                Prepare enquiry <ArrowRight aria-hidden="true" />
+              </Button>
+              <p
+                aria-live="polite"
+                className="form-status"
+                role={formMessage ? "status" : undefined}
+              >
+                {formMessage ||
+                  "This form is not connected to a sending service. Your message will not be sent or saved."}
+              </p>
+            </form>
+          </Reveal>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <div className="footer-main section-container">
+          <div className="footer-brand">
+            <BrandLogo compact />
+            <p>
+              EEG, intraoperative neuromonitoring,
+              <br />
+              and polysomnography.
+            </p>
+          </div>
+          <div className="footer-links">
+            <span>EXPLORE</span>
+            <a href="#services">Services</a>
+            <a href="#approach">Approach</a>
+            <a href="#assistant">Information assistant</a>
+          </div>
+          <div className="footer-links">
+            <span>ENQUIRIES</span>
+            <a href="#contact">
+              General enquiry <ArrowUpRight aria-hidden="true" />
+            </a>
+            <span className="footer-note">Contact details have not been provided.</span>
+          </div>
+          <div className="footer-legal">
+            <span>MEDICAL INFORMATION</span>
+            <p>
+              Content is general in nature and is not a substitute for professional medical advice,
+              diagnosis, or treatment.
+            </p>
+          </div>
+        </div>
+        <div className="footer-bottom section-container">
+          <span>© {new Date().getFullYear()} CRANIOMED</span>
+          <span>EEG · INTRAOPERATIVE NEUROMONITORING · POLYSOMNOGRAPHY</span>
+          <a href="#top">
+            BACK TO TOP <Plus aria-hidden="true" />
+          </a>
+        </div>
+      </footer>
+    </main>
   );
 }

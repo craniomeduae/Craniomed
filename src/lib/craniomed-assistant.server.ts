@@ -26,22 +26,29 @@ export async function streamCraniomedAssistant(
     { signal },
   );
 
-  return stream.toResponse();
+  return stream.toResponse({
+    headers: { "cache-control": "no-store, no-transform" },
+  });
 }
 
 export function assistantGatewayError(error: unknown): Response {
   if (!(error instanceof GatewayError)) {
-    return Response.json(
-      { error: "The assistant is temporarily unavailable." },
-      { status: 503 },
-    );
+    console.error("CRANIOMED assistant request failed.");
+    return Response.json({ error: "The assistant is temporarily unavailable." }, { status: 503 });
   }
 
+  console.error("CRANIOMED assistant gateway failure", {
+    attemptCount: error.attemptCount,
+    code: error.code,
+    httpStatus: error.httpStatus,
+    ids: error.ids,
+    outcome: error.outcome,
+    recovery: error.recovery,
+    remote: error.remote,
+  });
+
   if (error instanceof PaymentRequiredError) {
-    return Response.json(
-      { error: "The assistant is temporarily unavailable." },
-      { status: 402 },
-    );
+    return Response.json({ error: "The assistant is temporarily unavailable." }, { status: 402 });
   }
 
   if (error instanceof RateLimitError) {
@@ -65,8 +72,5 @@ export function assistantGatewayError(error: unknown): Response {
     );
   }
 
-  return Response.json(
-    { error: "The assistant is temporarily unavailable." },
-    { status: 503 },
-  );
+  return Response.json({ error: "The assistant is temporarily unavailable." }, { status: 503 });
 }
