@@ -67,12 +67,13 @@ describe("CRANIOMED assistant request limits", () => {
   it("accepts exactly 12,000 conversation characters and rejects one more", () => {
     const accepted = {
       messages: [
-        { role: "user" as const, content: "a".repeat(6_000) },
-        { role: "assistant" as const, content: "b".repeat(6_000) },
+        { role: "user" as const, content: "a".repeat(4_000) },
+        { role: "assistant" as const, content: "b".repeat(4_000) },
+        { role: "user" as const, content: "c".repeat(4_000) },
       ],
     };
     const rejected = {
-      messages: [...accepted.messages, { role: "user" as const, content: "c" }],
+      messages: [...accepted.messages, { role: "assistant" as const, content: "d" }],
     };
 
     expect(assistantRequestSchema.safeParse(accepted).success).toBe(true);
