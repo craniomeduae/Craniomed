@@ -12,7 +12,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
-import assistantMark from "@/assets/craniomed-symbol.png.asset.json";
+import assistantMark from "@/assets/craniomed-symbol.png";
 import {
   MAX_ASSISTANT_MESSAGES,
   prepareAssistantHistory,
@@ -530,7 +530,7 @@ export function ChatWorkspace({ conversationId }: { conversationId: string }) {
               <ConversationEmptyState
                 className="chat-empty-state"
                 description="Ask about the confirmed services, or choose a question below."
-                icon={<img alt="" className="chat-empty-mark" src={assistantMark.url} />}
+                icon={<img alt="" className="chat-empty-mark" src={assistantMark} />}
                 title="How can we help?"
               >
                 <div className="chat-welcome">

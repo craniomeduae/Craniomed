@@ -1,8 +1,8 @@
 import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
 import { Button } from "@/components/ui/button";
 import { services } from "@/lib/craniomed-content";
-import logoMark from "@/assets/craniomed-symbol.png.asset.json";
-import logoWordmark from "@/assets/craniomed-wordmark.png.asset.json";
+import logoMark from "@/assets/craniomed-symbol.png";
+import logoWordmark from "@/assets/craniomed-wordmark.png";
 import heroBrain from "@/assets/neural-signal-hero.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -12,6 +12,7 @@ import {
   AudioLines,
   BrainCircuit,
   Clock3,
+  Loader2,
   Menu,
   Moon,
   Plus,
@@ -124,12 +125,12 @@ function BrandLogo({ compact = false }: { compact?: boolean }) {
       href="#top"
       aria-label="CRANIOMED home"
     >
-      <img alt="" className="brand-symbol" height={52} src={logoMark.url} width={52} />
+      <img alt="" className="brand-symbol" height={52} src={logoMark} width={52} />
       <img
         alt="CRANIOMED"
         className="brand-wordmark"
         height={32}
-        src={logoWordmark.url}
+        src={logoWordmark}
         width={205}
       />
     </a>
@@ -246,15 +247,163 @@ function ServiceIllustration({ type }: { type: (typeof services)[number]["visual
   );
 }
 
-function Index() {
+function getGoogleScriptUrl() {
+  return (
+    (import.meta.env["NEXT_PUBLIC_GOOGLE_SCRIPT_URL"] as string | undefined) ||
+    (typeof process !== "undefined" ? process.env?.["NEXT_PUBLIC_GOOGLE_SCRIPT_URL"] : undefined) ||
+    ""
+  );
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
+  const [formErrors, setFormErrors] = useState<{
+    name?: string;
+    email?: string;
+    message?: string;
+  }>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [formMessage, setFormMessage] = useState("");
 
-  function handleEnquiry(event: FormEvent<HTMLFormElement>) {
+  const isConfigured = Boolean(getGoogleScriptUrl());
+
+  function handleFieldChange(field: "name" | "email" | "message", value: string) {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (formErrors[field]) {
+      setFormErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+    if (submitStatus !== "idle") {
+      setSubmitStatus("idle");
+      setFormMessage("");
+    }
+  }
+
+  function validate() {
+    const nextErrors: { name?: string; email?: string; message?: string } = {};
+
+    if (!formData.name.trim()) {
+      nextErrors.name = "Name is required.";
+    }
+
+    if (!formData.email.trim()) {
+      nextErrors.email = "Email address is required.";
+    } else if (!EMAIL_REGEX.test(formData.email.trim())) {
+      nextErrors.email = "Please enter a valid email address.";
+    }
+
+    if (!formData.message.trim()) {
+      nextErrors.message = "Message is required.";
+    }
+
+    return nextErrors;
+  }
+
+  async function handleEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFormMessage(
-      "No enquiry destination is configured. Your message has not been sent or saved. Please contact CRANIOMED through a verified channel.",
-    );
+
+    if (isSubmitting) return;
+
+    const validationErrors = validate();
+    if (Object.keys(validationErrors).length > 0) {
+      setFormErrors(validationErrors);
+      return;
+    }
+
+    setFormErrors({});
+
+    const scriptUrl = getGoogleScriptUrl();
+
+    // Preserve existing behaviour if the Web App URL has not been configured
+    if (!scriptUrl) {
+      setSubmitStatus("error");
+      setFormMessage(
+        "No enquiry destination is configured. Your message has not been sent or saved. Please contact CRANIOMED through a verified channel.",
+      );
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitStatus("idle");
+    setFormMessage("");
+
+    const now = new Date();
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      message: formData.message.trim(),
+      date: now.toISOString(),
+      // Column title variations to ensure compatibility with sheet headers
+      Name: formData.name.trim(),
+      Email: formData.email.trim(),
+      Message: formData.message.trim(),
+      Date: now.toISOString(),
+    };
+
+    try {
+      const response = await fetch(scriptUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      let confirmed = false;
+      let errorDetail = "";
+
+      if (response.ok) {
+        try {
+          const text = await response.text();
+          const data = JSON.parse(text);
+          if (
+            data &&
+            (data.success === true || data.result === "success" || data.status === "success")
+          ) {
+            confirmed = true;
+          } else if (data && data.error) {
+            errorDetail = String(data.error);
+          } else if (data && data.success === false) {
+            errorDetail = "The service could not save the enquiry.";
+          } else {
+            confirmed = true;
+          }
+        } catch {
+          confirmed = response.status === 200;
+        }
+      }
+
+      if (confirmed) {
+        setSubmitStatus("success");
+        setFormMessage("Thank you. Your enquiry has been received and saved.");
+        setFormData({ name: "", email: "", message: "" });
+        setFormErrors({});
+      } else {
+        setSubmitStatus("error");
+        setFormMessage(
+          errorDetail ||
+            "Unable to send your enquiry right now. Please try again or contact us directly.",
+        );
+      }
+    } catch {
+      setSubmitStatus("error");
+      setFormMessage(
+        "Unable to send your enquiry right now. Please check your network connection and try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function closeMenu() {
@@ -502,23 +651,41 @@ function Index() {
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <form className="enquiry-form" onSubmit={handleEnquiry}>
+            <form className="enquiry-form" onSubmit={handleEnquiry} noValidate>
               <div className="form-topline">
                 <span>ENQUIRY FORM</span>
                 <span>01 / CRANIOMED</span>
               </div>
               <label className="form-field">
-                <span>Your name</span>
+                <div className="form-field-header">
+                  <span>Your name</span>
+                  {formErrors.name && (
+                    <span className="form-field-error" role="alert">
+                      {formErrors.name}
+                    </span>
+                  )}
+                </div>
                 <input
                   autoComplete="name"
                   maxLength={120}
                   name="name"
                   placeholder="Name"
                   required
+                  value={formData.name}
+                  onChange={(e) => handleFieldChange("name", e.target.value)}
+                  aria-invalid={!!formErrors.name}
+                  disabled={isSubmitting}
                 />
               </label>
               <label className="form-field">
-                <span>Email address</span>
+                <div className="form-field-header">
+                  <span>Email address</span>
+                  {formErrors.email && (
+                    <span className="form-field-error" role="alert">
+                      {formErrors.email}
+                    </span>
+                  )}
+                </div>
                 <input
                   autoComplete="email"
                   maxLength={254}
@@ -526,28 +693,58 @@ function Index() {
                   placeholder="name@example.com"
                   required
                   type="email"
+                  value={formData.email}
+                  onChange={(e) => handleFieldChange("email", e.target.value)}
+                  aria-invalid={!!formErrors.email}
+                  disabled={isSubmitting}
                 />
               </label>
               <label className="form-field">
-                <span>How can we help?</span>
+                <div className="form-field-header">
+                  <span>How can we help?</span>
+                  {formErrors.message && (
+                    <span className="form-field-error" role="alert">
+                      {formErrors.message}
+                    </span>
+                  )}
+                </div>
                 <textarea
                   maxLength={2_000}
                   name="message"
                   placeholder="Please keep messages general—do not include private health information."
                   required
                   rows={4}
+                  value={formData.message}
+                  onChange={(e) => handleFieldChange("message", e.target.value)}
+                  aria-invalid={!!formErrors.message}
+                  disabled={isSubmitting}
                 />
               </label>
-              <Button className="enquiry-submit" type="submit" variant="default">
-                Prepare enquiry <ArrowRight aria-hidden="true" />
+              <Button
+                className="enquiry-submit"
+                disabled={isSubmitting}
+                type="submit"
+                variant="default"
+              >
+                {isSubmitting ? (
+                  <>
+                    Submitting enquiry... <Loader2 className="animate-spin" aria-hidden="true" />
+                  </>
+                ) : (
+                  <>
+                    Prepare enquiry <ArrowRight aria-hidden="true" />
+                  </>
+                )}
               </Button>
               <p
                 aria-live="polite"
-                className="form-status"
-                role={formMessage ? "status" : undefined}
+                className={`form-status ${submitStatus === "success" ? "is-success" : submitStatus === "error" ? "is-error" : ""}`}
+                role={formMessage ? (submitStatus === "error" ? "alert" : "status") : undefined}
               >
                 {formMessage ||
-                  "This form is not connected to a sending service. Your message will not be sent or saved."}
+                  (!isConfigured
+                    ? "This form is not connected to a sending service. Your message will not be sent or saved."
+                    : "")}
               </p>
             </form>
           </Reveal>
