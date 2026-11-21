@@ -15,4 +15,7 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    envPrefix: ["VITE_", "NEXT_PUBLIC_"],
+  },
 });
