@@ -13,11 +13,15 @@ import {
   BrainCircuit,
   Clock3,
   Loader2,
+  Mail,
+  MapPin,
   Menu,
   Moon,
+  Phone,
   Plus,
   Radio,
   ShieldCheck,
+  Sparkles,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -425,6 +429,9 @@ export function Index() {
             <a href="#approach" onClick={closeMenu}>
               Approach
             </a>
+            <a href="#about" onClick={closeMenu}>
+              Who We Are
+            </a>
             <a href="#assistant" onClick={closeMenu}>
               Information assistant
             </a>
@@ -484,9 +491,19 @@ export function Index() {
               Make an enquiry <ArrowUpRight aria-hidden="true" />
             </a>
           </div>
-          <div className="hero-note">
-            <ShieldCheck aria-hidden="true" />
-            <span>General information on neurophysiology services</span>
+          <div className="hero-badges">
+            <span className="hero-badge">
+              <ShieldCheck aria-hidden="true" /> ABRET-Certified Team
+            </span>
+            <span className="hero-badge">
+              <Clock3 aria-hidden="true" /> Rapid Turnaround (48h / 5d)
+            </span>
+            <span className="hero-badge">
+              <BrainCircuit aria-hidden="true" /> Hospital-Grade Accuracy
+            </span>
+            <span className="hero-badge">
+              <MapPin aria-hidden="true" /> UAE & Middle East
+            </span>
           </div>
         </div>
         <SignalGraphic />
@@ -508,18 +525,31 @@ export function Index() {
         <div className="section-container">
           <Reveal>
             <SectionHeading
-              description="Three confirmed services. Each works with physiological signals to support clinical evaluation."
-              eyebrow="WHAT WE DO"
+              description="Seven confirmed hospital-grade neurodiagnostic services across UAE & Middle East."
+              eyebrow="OUR SERVICES"
               index="01"
-              title="Neurophysiology services."
+              title="Comprehensive neurodiagnostic solutions."
               titleId="services-title"
             />
           </Reveal>
           <div className="service-grid">
             {services.map((service, index) => (
-              <Reveal className="service-reveal" delay={index * 100} key={service.id}>
+              <Reveal className="service-reveal" delay={index * 70} key={service.id}>
                 <article className="service-item">
-                  <ServiceIllustration type={service.visual} />
+                  <div className="service-card-media">
+                    <img
+                      src={service.image}
+                      alt={service.name}
+                      className="service-card-img"
+                      loading="lazy"
+                    />
+                    <div className="service-card-gradient" />
+                    <div className="service-card-badge">
+                      <span className="service-card-dot" />
+                      <span>{service.badge}</span>
+                    </div>
+                    <span className="service-card-num">{service.number}</span>
+                  </div>
                   <div className="service-body">
                     <div className="service-meta">
                       <span>SERVICE {service.number}</span>
@@ -529,7 +559,7 @@ export function Index() {
                     <p className="service-fullname">{service.fullName}</p>
                     <p className="service-description">{service.description}</p>
                     <a className="service-link" href="#contact">
-                      Ask about this service <ArrowUpRight aria-hidden="true" />
+                      Ask about this service <ArrowRight aria-hidden="true" />
                     </a>
                   </div>
                 </article>
@@ -629,6 +659,77 @@ export function Index() {
         </div>
       </section>
 
+      <section className="about-section section-pad" id="about" aria-labelledby="about-title">
+        <div className="section-container">
+          <Reveal>
+            <div className="about-header">
+              <p className="section-eyebrow">
+                <span /> WHO WE ARE
+              </p>
+              <h2 id="about-title">
+                Who We Are
+              </h2>
+              <p className="about-lead">
+                Craniomed provides hospital-grade neurodiagnostic services across united Arab Emirates — in the home, the ICU, and the operating room. We combine on-site credentialed technologists with remote board-certified physician oversight, so every study meets hospital standards without the hospital stay.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="about-pillars">
+            <Reveal delay={100}>
+              <div className="about-pillar-card">
+                <div className="about-pillar-icon">
+                  <ShieldCheck aria-hidden="true" />
+                </div>
+                <h3>Credentialed team</h3>
+                <p>ABRET-certified technologists, board-certified neurologists</p>
+              </div>
+            </Reveal>
+
+            <Reveal delay={200}>
+              <div className="about-pillar-card">
+                <div className="about-pillar-icon">
+                  <Clock3 aria-hidden="true" />
+                </div>
+                <h3>Rapid turnaround</h3>
+                <p>Scheduling in 48 hours, reports in 5 business days</p>
+              </div>
+            </Reveal>
+
+            <Reveal delay={300}>
+              <div className="about-pillar-card">
+                <div className="about-pillar-icon">
+                  <BrainCircuit aria-hidden="true" />
+                </div>
+                <h3>HIPAA compliant</h3>
+                <p>Hospital-grade security standards, patient confidentiality, and encrypted neurophysiological data transmission.</p>
+              </div>
+            </Reveal>
+          </div>
+
+          <Reveal delay={350}>
+            <div className="about-trust-bar">
+              <div className="about-trust-item">
+                <span className="about-trust-dot" />
+                <span>ABRET-Certified Technologists</span>
+              </div>
+              <div className="about-trust-item">
+                <span className="about-trust-dot" />
+                <span>Board-Certified Neurologists</span>
+              </div>
+              <div className="about-trust-item">
+                <span className="about-trust-dot" />
+                <span>Rapid Turnaround (48h / 5 days)</span>
+              </div>
+              <div className="about-trust-item">
+                <span className="about-trust-dot" />
+                <span>HIPAA Compliant</span>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="enquiry-section section-pad" id="contact" aria-labelledby="contact-title">
         <div className="section-container enquiry-layout">
           <Reveal>
@@ -641,12 +742,53 @@ export function Index() {
                 <br />a conversation.
               </h2>
               <p>
-                For questions about EEG, intraoperative neuromonitoring, or polysomnography, share a
-                general enquiry.
+                Craniomed provides hospital-grade neurodiagnostic services across the UAE and Middle East. Share your enquiry below or reach our clinical team directly.
               </p>
-              <div className="enquiry-note">
-                <Clock3 aria-hidden="true" />
-                <span>Response times and availability have not been provided.</span>
+
+              <div className="enquiry-contact-details">
+                <div className="enquiry-contact-item">
+                  <MapPin aria-hidden="true" />
+                  <div>
+                    <strong>Address & Region</strong>
+                    <span>United Arab Emirates & Middle East</span>
+                  </div>
+                </div>
+                <div className="enquiry-contact-item">
+                  <Mail aria-hidden="true" />
+                  <div>
+                    <strong>Direct Email</strong>
+                    <a href="mailto:jishnubsv@gmail.com">jishnubsv@gmail.com</a>
+                  </div>
+                </div>
+                <div className="enquiry-contact-item">
+                  <Phone aria-hidden="true" />
+                  <div>
+                    <strong>Phone / Coordination Desk</strong>
+                    <span>+971 4 123 4567</span>
+                  </div>
+                </div>
+                <div className="enquiry-contact-item">
+                  <Clock3 aria-hidden="true" />
+                  <div>
+                    <strong>Turnaround Standard</strong>
+                    <span>Scheduling in 48 hours · Reports in 5 business days</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="contact-map-container">
+                <div className="contact-map-header">
+                  <span className="contact-map-dot" />
+                  <span>CRANIOMED UAE COVERAGE REGION</span>
+                </div>
+                <iframe
+                  title="Craniomed United Arab Emirates Coverage"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3700000!2d54.0!3d24.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5e48dfb1ab12b1%3A0x33d32f56c0080aa7!2sUnited%20Arab%20Emirates!5e0!3m2!1sen!2sae!4v1700000000000!5m2!1sen!2sae"
+                  className="contact-map-frame"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
               </div>
             </div>
           </Reveal>
@@ -765,6 +907,7 @@ export function Index() {
             <span>EXPLORE</span>
             <a href="#services">Services</a>
             <a href="#approach">Approach</a>
+            <a href="#about">Who We Are</a>
             <a href="#assistant">Information assistant</a>
           </div>
           <div className="footer-links">
@@ -772,7 +915,10 @@ export function Index() {
             <a href="#contact">
               General enquiry <ArrowUpRight aria-hidden="true" />
             </a>
-            <span className="footer-note">Contact details have not been provided.</span>
+            <a className="footer-contact-link" href="mailto:jishnubsv@gmail.com">
+              jishnubsv@gmail.com
+            </a>
+            <span className="footer-note">UAE & Middle East Coverage</span>
           </div>
           <div className="footer-legal">
             <span>MEDICAL INFORMATION</span>
