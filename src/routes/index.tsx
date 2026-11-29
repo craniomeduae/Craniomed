@@ -1,4 +1,5 @@
 import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
+import { WhoWeAreHorizontal } from "@/components/craniomed/who-we-are-horizontal";
 import { Button } from "@/components/ui/button";
 import { services } from "@/lib/craniomed-content";
 import logoMark from "@/assets/craniomed-symbol.png";
@@ -659,76 +660,7 @@ export function Index() {
         </div>
       </section>
 
-      <section className="about-section section-pad" id="about" aria-labelledby="about-title">
-        <div className="section-container">
-          <Reveal>
-            <div className="about-header">
-              <p className="section-eyebrow">
-                <span /> WHO WE ARE
-              </p>
-              <h2 id="about-title">
-                Who We Are
-              </h2>
-              <p className="about-lead">
-                Craniomed provides hospital-grade neurodiagnostic services across united Arab Emirates — in the home, the ICU, and the operating room. We combine on-site credentialed technologists with remote board-certified physician oversight, so every study meets hospital standards without the hospital stay.
-              </p>
-            </div>
-          </Reveal>
-
-          <div className="about-pillars">
-            <Reveal delay={100}>
-              <div className="about-pillar-card">
-                <div className="about-pillar-icon">
-                  <ShieldCheck aria-hidden="true" />
-                </div>
-                <h3>Credentialed team</h3>
-                <p>ABRET-certified technologists, board-certified neurologists</p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={200}>
-              <div className="about-pillar-card">
-                <div className="about-pillar-icon">
-                  <Clock3 aria-hidden="true" />
-                </div>
-                <h3>Rapid turnaround</h3>
-                <p>Scheduling in 48 hours, reports in 5 business days</p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={300}>
-              <div className="about-pillar-card">
-                <div className="about-pillar-icon">
-                  <BrainCircuit aria-hidden="true" />
-                </div>
-                <h3>HIPAA compliant</h3>
-                <p>Hospital-grade security standards, patient confidentiality, and encrypted neurophysiological data transmission.</p>
-              </div>
-            </Reveal>
-          </div>
-
-          <Reveal delay={350}>
-            <div className="about-trust-bar">
-              <div className="about-trust-item">
-                <span className="about-trust-dot" />
-                <span>ABRET-Certified Technologists</span>
-              </div>
-              <div className="about-trust-item">
-                <span className="about-trust-dot" />
-                <span>Board-Certified Neurologists</span>
-              </div>
-              <div className="about-trust-item">
-                <span className="about-trust-dot" />
-                <span>Rapid Turnaround (48h / 5 days)</span>
-              </div>
-              <div className="about-trust-item">
-                <span className="about-trust-dot" />
-                <span>HIPAA Compliant</span>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <WhoWeAreHorizontal />
 
       <section className="enquiry-section section-pad" id="contact" aria-labelledby="contact-title">
         <div className="section-container enquiry-layout">
