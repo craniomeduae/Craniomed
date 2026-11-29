@@ -10,11 +10,15 @@ import {
 import { services } from "@/lib/craniomed-content";
 
 describe("CRANIOMED assistant request limits", () => {
-  it("lists only the three confirmed CRANIOMED services", () => {
+  it("lists all confirmed CRANIOMED services", () => {
     expect(services.map((service) => service.name)).toEqual([
-      "EEG",
-      "Intraoperative Neuromonitoring",
-      "Polysomnography",
+      "Ambulatory EEG",
+      "Home EEG",
+      "ICU EEG",
+      "IONM",
+      "QSART / QEEG",
+      "TCP",
+      "Nerve Conduction Studies (NCS)",
     ]);
   });
 

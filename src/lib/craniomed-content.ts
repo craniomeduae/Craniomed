@@ -1,31 +1,81 @@
 export const services = [
   {
-    id: "eeg",
+    id: "ambulatory-eeg",
     number: "01",
-    name: "EEG",
-    fullName: "Electroencephalography",
+    name: "Ambulatory EEG",
+    fullName: "Extended Ambulatory EEG Studies",
     description:
-      "An EEG records electrical activity in the brain using sensors placed on the scalp, supporting clinical evaluation.",
+      "Extended EEG studies performed while patients continue daily activities, capturing diagnostic cerebral data in natural environments.",
     visual: "signal",
+    image: "/services/ambulatory-eeg.jpg",
+    badge: "Continuous EEG",
+  },
+  {
+    id: "home-eeg",
+    number: "02",
+    name: "Home EEG",
+    fullName: "Convenient Home-Based Monitoring",
+    description:
+      "Comfortable and convenient home-based EEG monitoring with on-site technologist setup and remote physician oversight.",
+    visual: "home",
+    image: "/services/home-eeg.jpg",
+    badge: "Home-Based Care",
+  },
+  {
+    id: "icu-eeg",
+    number: "03",
+    name: "ICU EEG",
+    fullName: "Continuous Critical Care EEG",
+    description:
+      "Continuous monitoring for critical care, non-convulsive seizure detection, and acute cerebral evaluation in hospital ICUs.",
+    visual: "icu",
+    image: "/services/icu-eeg.jpg",
+    badge: "Critical Care ICU",
   },
   {
     id: "ionm",
-    number: "02",
-    name: "Intraoperative Neuromonitoring",
-    fullName: "Monitoring during surgery",
+    number: "04",
+    name: "IONM",
+    fullName: "Intraoperative Neuromonitoring",
     description:
-      "Neurophysiological signals are monitored during surgery to help the clinical team observe nervous-system activity throughout a procedure.",
+      "Real-time neurophysiological monitoring during complex surgeries to protect motor, sensory, and cranial neural pathways.",
     visual: "network",
+    image: "/services/ionm.jpg",
+    badge: "Surgical Monitoring",
   },
   {
-    id: "psg",
-    number: "03",
-    name: "Polysomnography",
-    fullName: "Sleep study",
+    id: "qsart",
+    number: "05",
+    name: "QSART / QEEG",
+    fullName: "Quantitative Sudomotor & QEEG",
     description:
-      "A sleep study records physiological signals over time to support clinical evaluation of sleep.",
-    visual: "sleep",
+      "The quantitative sudomotor axon reflex test (QSART) and quantitative EEG brain mapping to assess autonomic and neurological function.",
+    visual: "qsart",
+    image: "/services/qsart.jpg",
+    badge: "Brain Mapping & Autonomic",
+  },
+  {
+    id: "tcp",
+    number: "06",
+    name: "TCP",
+    fullName: "Transcranial Doppler Monitoring",
+    description:
+      "Non-invasive transcranial Doppler ultrasound assessing cerebral blood flow velocities and intracranial hemodynamics.",
+    visual: "doppler",
+    image: "/services/tcp.jpg",
+    badge: "Doppler Ultrasound",
+  },
+  {
+    id: "ncs",
+    number: "07",
+    name: "Nerve Conduction Studies (NCS)",
+    fullName: "Electrodiagnostic Testing",
+    description:
+      "Comprehensive electrodiagnostic testing to evaluate peripheral nerve function, neuropathies, and neuromuscular disorders.",
+    visual: "nerve",
+    image: "/services/ncs.jpg",
+    badge: "Electrodiagnostic",
   },
 ] as const;
 
-export const assistantInstructions = `You are CRANIOMED's visitor information assistant. Use only these confirmed facts: CRANIOMED is a neurophysiology solutions brand; its confirmed services are EEG (electroencephalography), intraoperative neuromonitoring, and polysomnography. Explain service terminology in general, accessible language. Do not invent company history, contact details, prices, appointment availability, certifications, partnerships, outcomes, or unverified capabilities. Do not diagnose, recommend treatment, or replace a clinician. Do not ask for sensitive patient information. When company-specific information is unavailable, say that CRANIOMED should confirm it. Be concise, warm, and clear.`;
+export const assistantInstructions = `You are CRANIOMED's visitor information assistant. Use only these confirmed facts: CRANIOMED provides hospital-grade neurodiagnostic services across the United Arab Emirates and Middle East — in the home, the ICU, and the operating room. We combine on-site credentialed technologists (ABRET-certified) with remote board-certified physician oversight (neurologists), so every study meets hospital standards without the hospital stay. Key features: Credentialed team (ABRET-certified technologists, board-certified neurologists), Rapid turnaround (scheduling in 48 hours, reports in 5 business days), and HIPAA compliance. Confirmed services are: Ambulatory EEG, Home EEG, ICU EEG, Intraoperative Neuromonitoring (IONM), QSART / Quantitative EEG, Transcranial Doppler (TCP), and Nerve Conduction Studies (NCS). Contact email: jishnubsv@gmail.com. Location: United Arab Emirates / Middle East. Explain service terminology in general, accessible language. Do not invent unverified medical treatments, do not diagnose, and do not ask for private health details. Be concise, warm, and professional.`;
