@@ -92,19 +92,21 @@ function Reveal({
 }
 
 function SectionHeading({
-  index,
   eyebrow,
   title,
   description,
   light = false,
   titleId,
+  actionHref,
+  actionLabel,
 }: {
-  index: string;
   eyebrow: string;
   title: string;
   description: string;
   light?: boolean;
   titleId?: string;
+  actionHref?: string;
+  actionLabel?: string;
 }) {
   return (
     <div className={`section-heading ${light ? "section-heading-light" : ""}`}>
@@ -116,9 +118,20 @@ function SectionHeading({
         <h2 id={titleId}>{title}</h2>
         <p className="section-intro">{description}</p>
       </div>
-      <span className="section-index" aria-hidden="true">
-        {index}
-      </span>
+      {actionHref ? (
+        <a className="section-action-cue" href={actionHref}>
+          <span>{actionLabel ?? "Explore"}</span>
+          <span className="section-action-arrow" aria-hidden="true">
+            <ArrowUpRight />
+          </span>
+        </a>
+      ) : (
+        <span className="section-action-cue is-static" aria-hidden="true">
+          <span className="section-action-arrow">
+            <ArrowRight />
+          </span>
+        </span>
+      )}
     </div>
   );
 }
@@ -474,13 +487,13 @@ export function Index() {
             <span className="hero-kicker-rule" />
           </p>
           <h1 id="hero-title">
-            EEG. Monitoring.
+            EEG, Intraoperative Neurophysiological Monitoring
             <br />
-            <span>Sleep studies.</span>
+            <span>and Sleep Studies.</span>
           </h1>
           <p className="hero-copy">
-            Explore CRANIOMED’s neurophysiology services, from brain-wave recording to monitoring
-            during surgery and sleep studies.
+            Explore CRANIOMED’s neurophysiology services, from EEG and intraoperative
+            neurophysiological monitoring to sleep studies.
           </p>
           <div className="hero-actions">
             <Button asChild className="hero-primary-button" size="lg" variant="signal">
@@ -514,7 +527,7 @@ export function Index() {
         </a>
         <div className="hero-side-index" aria-hidden="true">
           <span>CRANIOMED</span>
-          <span>01 / 04</span>
+          <span>UAE · MIDDLE EAST</span>
         </div>
       </section>
 
@@ -526,9 +539,10 @@ export function Index() {
         <div className="section-container">
           <Reveal>
             <SectionHeading
+              actionHref="#contact"
+              actionLabel="Request a service"
               description="Eight confirmed hospital-grade neurodiagnostic services across UAE & Middle East."
               eyebrow="OUR SERVICES"
-              index="01"
               title="Comprehensive neurodiagnostic solutions."
               titleId="services-title"
             />
@@ -641,9 +655,10 @@ export function Index() {
         <div className="section-container">
           <Reveal>
             <SectionHeading
+              actionHref="#contact"
+              actionLabel="Direct enquiry"
               description="A starting point for general service information. Personal health questions belong with a clinician."
               eyebrow="VISITOR INFORMATION"
-              index="03"
               title="Questions about our services?"
               titleId="assistant-title"
             />
