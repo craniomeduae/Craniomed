@@ -167,10 +167,10 @@ export default function GlyphPortal({
 
     let disposed = false;
     let raf = 0;
+    let rafRequestedAt = 0;
     let dirty = true;
     let active = true;
     let ready = false;
-    const mountedAt = performance.now();
     let browserFrameSeen = false;
     let stalled = false;
     let W = 1;
@@ -379,7 +379,8 @@ export default function GlyphPortal({
       if (disposed) return;
       if (time !== undefined && !browserFrameSeen) {
         browserFrameSeen = true;
-        stalled ||= performance.now() - mountedAt > 2500;
+        stalled ||= !document.hidden && rafRequestedAt > 0 && performance.now() - rafRequestedAt > 2500;
+        rafRequestedAt = 0;
         dirty = true;
       }
       if (dirty) {
@@ -389,7 +390,10 @@ export default function GlyphPortal({
       if (ready) paint(position());
     };
     const schedule = () => {
-      if (!raf && active) raf = requestAnimationFrame(frame);
+      if (!raf && active) {
+        rafRequestedAt = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
     };
     const resize = () => {
       cancelAnimationFrame(raf);
@@ -463,6 +467,7 @@ export default function GlyphPortal({
               } else if (raf) {
                 cancelAnimationFrame(raf);
                 raf = 0;
+                rafRequestedAt = 0;
               }
             },
             { root, rootMargin: "100% 0px" },

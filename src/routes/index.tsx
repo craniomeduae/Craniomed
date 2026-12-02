@@ -1,10 +1,12 @@
 import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
+import { ContactIdBadge } from "@/components/craniomed/contact-id-badge";
 import { ServicesOrbitalGrid } from "@/components/craniomed/services-orbital-grid";
 import { BrandLogo, SiteHeader } from "@/components/craniomed/site-header";
 import { WhoWeAreHorizontal } from "@/components/craniomed/who-we-are-horizontal";
 import { Button } from "@/components/ui/button";
 import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook";
 import GlyphPortal from "@/components/ui/glyph-portal";
+import LanyardBadge from "@/components/ui/lanyard-badge";
 import { additionalServices, services } from "@/lib/craniomed-content";
 import {
   ENQUIRY_EMAIL_REGEX,
@@ -601,55 +603,12 @@ export function Index() {
                 Craniomed provides hospital-grade neurodiagnostic services across the UAE and Middle East. Share your enquiry below or reach our clinical team directly.
               </p>
 
-              <div className="enquiry-contact-details">
-                <div className="enquiry-contact-item">
-                  <MapPin aria-hidden="true" />
-                  <div>
-                    <strong>Address & Region</strong>
-                    <span>United Arab Emirates & Middle East</span>
-                  </div>
-                </div>
-                <div className="enquiry-contact-item">
-                  <Mail aria-hidden="true" />
-                  <div>
-                    <strong>Direct Email</strong>
-                    <a href="mailto:jishnubsv@gmail.com">jishnubsv@gmail.com</a>
-                  </div>
-                </div>
-                <div className="enquiry-contact-item">
-                  <Phone aria-hidden="true" />
-                  <div>
-                    <strong>Phone / Coordination Desk</strong>
-                    <span>+971 4 123 4567</span>
-                  </div>
-                </div>
-                <div className="enquiry-contact-item">
-                  <Clock3 aria-hidden="true" />
-                  <div>
-                    <strong>Turnaround Standard</strong>
-                    <span>Scheduling in 48 hours · Reports in 5 business days</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="contact-map-container">
-                <div className="contact-map-header">
-                  <span className="contact-map-dot" />
-                  <span>CRANIOMED UAE COVERAGE REGION</span>
-                </div>
-                <iframe
-                  title="Craniomed United Arab Emirates Coverage"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3700000!2d54.0!3d24.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5e48dfb1ab12b1%3A0x33d32f56c0080aa7!2sUnited%20Arab%20Emirates!5e0!3m2!1sen!2sae!4v1700000000000!5m2!1sen!2sae"
-                  className="contact-map-frame"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              </div>
+              <ContactIdBadge />
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <form className="enquiry-form" onSubmit={handleEnquiry} noValidate>
+            <div className="enquiry-right-column">
+              <form className="enquiry-form" onSubmit={handleEnquiry} noValidate>
               <div className="form-topline">
                 <span>ENQUIRY FORM</span>
                 <span>01 / CRANIOMED</span>
@@ -744,7 +703,22 @@ export function Index() {
                     ? "This form is not connected to a sending service. Your message will not be sent or saved."
                     : "")}
               </p>
-            </form>
+              </form>
+              <div className="contact-map-container">
+                <div className="contact-map-header">
+                  <span className="contact-map-dot" />
+                  <span>SHARJAH PUBLISHING CITY FREE ZONE · UAE</span>
+                </div>
+                <iframe
+                  title="Craniomed — Business Centre, Sharjah Publishing City Free Zone, Sharjah, UAE"
+                  src="https://maps.google.com/maps?q=Business%20Centre%2C%20Sharjah%20Publishing%20City%20Free%20Zone%2C%20Sharjah%2C%20United%20Arab%20Emirates&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                  className="contact-map-frame"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            </div>
           </Reveal>
         </div>
       </section>
@@ -772,27 +746,127 @@ export function Index() {
         }
       >
         <div className="gp-footer-arrival section-container">
-          <div className="gp-footer-arrival-copy">
+          <div className="gp-footer-contact-panel">
             <p className="gp-footer-arrival-eyebrow">
-              <span /> CRANIOMED · UAE &amp; MIDDLE EAST
+              <span /> CONTACT DETAILS · UAE &amp; MIDDLE EAST
             </p>
             <h2>
-              Hospital-grade neurodiagnostics.
+              Direct Coordination Desk.
               <br />
-              <span>Wherever care happens.</span>
+              <span>Ready within 48 hours.</span>
             </h2>
-            <p>
-              EEG, intraoperative neuromonitoring, and polysomnography across the home, ICU, and
-              operating room.
-            </p>
+            <div className="gp-footer-contact-grid">
+              <a className="gp-footer-contact-card" href="mailto:info@craniomed.me">
+                <Mail aria-hidden="true" />
+                <div>
+                  <span>DIRECT EMAIL</span>
+                  <strong>info@craniomed.me</strong>
+                </div>
+              </a>
+              <a className="gp-footer-contact-card" href="tel:+97141234567">
+                <Phone aria-hidden="true" />
+                <div>
+                  <span>COORDINATION PHONE</span>
+                  <strong>+971 4 123 4567</strong>
+                </div>
+              </a>
+              <div className="gp-footer-contact-card">
+                <MapPin aria-hidden="true" />
+                <div>
+                  <span>ADDRESS &amp; REGION</span>
+                  <strong>
+                    Business Centre, Sharjah Publishing City Free Zone, Sharjah, United Arab
+                    Emirates
+                  </strong>
+                </div>
+              </div>
+              <div className="gp-footer-contact-card">
+                <Clock3 aria-hidden="true" />
+                <div>
+                  <span>TURNAROUND</span>
+                  <strong>Scheduling 48h · Reports 5 Business Days</strong>
+                </div>
+              </div>
+            </div>
+            <div className="gp-footer-arrival-actions">
+              <a className="gp-footer-cta-primary" href="#contact">
+                General enquiry <ArrowRight aria-hidden="true" />
+              </a>
+              <a className="gp-footer-cta-secondary" href="/academy">
+                Craniomed Academy <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
           </div>
-          <div className="gp-footer-arrival-actions">
-            <a className="gp-footer-cta-primary" href="#contact">
-              General enquiry <ArrowRight aria-hidden="true" />
-            </a>
-            <a className="gp-footer-cta-secondary" href="mailto:jishnubsv@gmail.com">
-              jishnubsv@gmail.com <ArrowUpRight aria-hidden="true" />
-            </a>
+
+          <div className="gp-footer-lanyard-wrap">
+            <LanyardBadge
+              cardWidth={204}
+              height="490px"
+              strapText="craniomed neurodiagnostics"
+              strapLabel="UAE & MIDDLE EAST"
+              strapColor="#112746"
+              inkColor="#c8a96e"
+              cardColor="#f4f8fb"
+              front={
+                <div className="craniomed-badge-face craniomed-badge-front">
+                  <div className="craniomed-badge-top">
+                    <span className="craniomed-badge-dot" />
+                    <span>CLINICAL PASS</span>
+                  </div>
+                  <div className="craniomed-badge-brand">
+                    <strong>CRANIOMED</strong>
+                    <span>NEUROPHYSIOLOGY SOLUTIONS</span>
+                  </div>
+                  <div className="craniomed-badge-divider" />
+                  <div className="craniomed-badge-fields">
+                    <div>
+                      <span>EMAIL</span>
+                      <strong>info@craniomed.me</strong>
+                    </div>
+                    <div>
+                      <span>PHONE</span>
+                      <strong>+971 4 123 4567</strong>
+                    </div>
+                    <div>
+                      <span>REGION</span>
+                      <strong>UAE &amp; Middle East</strong>
+                    </div>
+                  </div>
+                  <div className="craniomed-badge-foot">
+                    <span>TAP OR DRAG TO FLIP</span>
+                  </div>
+                </div>
+              }
+              back={
+                <div className="craniomed-badge-face craniomed-badge-back">
+                  <div className="craniomed-badge-top">
+                    <ShieldCheck aria-hidden="true" />
+                    <span>VERIFIED STANDARDS</span>
+                  </div>
+                  <div className="craniomed-badge-fields">
+                    <div>
+                      <span>TEAM</span>
+                      <strong>ABRET-Certified &amp; Board Neurologists</strong>
+                    </div>
+                    <div>
+                      <span>EXPERIENCE</span>
+                      <strong>20+ Years Clinical Expertise</strong>
+                    </div>
+                    <div>
+                      <span>TURNAROUND</span>
+                      <strong>48h Scheduling · 5-Day Reports</strong>
+                    </div>
+                    <div>
+                      <span>SECURITY</span>
+                      <strong>HIPAA Encrypted Telemetry</strong>
+                    </div>
+                  </div>
+                  <div className="craniomed-badge-foot">
+                    <span>HOME · ICU · OPERATING ROOM</span>
+                  </div>
+                </div>
+              }
+            />
           </div>
         </div>
         <footer className="site-footer">
@@ -818,8 +892,8 @@ export function Index() {
               <a href="#contact">
                 General enquiry <ArrowUpRight aria-hidden="true" />
               </a>
-              <a className="footer-contact-link" href="mailto:jishnubsv@gmail.com">
-                jishnubsv@gmail.com
+              <a className="footer-contact-link" href="mailto:info@craniomed.me">
+                info@craniomed.me
               </a>
               <span className="footer-note">UAE & Middle East Coverage</span>
             </div>

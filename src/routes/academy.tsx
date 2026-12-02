@@ -178,7 +178,7 @@ export function AcademyPage() {
     if (!scriptUrl) {
       setSubmitStatus("error");
       setFormMessage(
-        "Training enquiry service is not configured yet. Please reach us directly at jishnubsv@gmail.com.",
+        "Training enquiry service is not configured yet. Please reach us directly at info@craniomed.me.",
       );
       return;
     }
@@ -217,7 +217,7 @@ export function AcademyPage() {
         setSubmitStatus("error");
         setFormMessage(
           errorDetail ||
-            "Unable to send your enquiry right now. Please try again or email jishnubsv@gmail.com.",
+            "Unable to send your enquiry right now. Please try again or email info@craniomed.me.",
         );
       }
     } finally {
@@ -471,15 +471,18 @@ export function AcademyPage() {
               <div className="enquiry-contact-item">
                 <MapPin aria-hidden="true" />
                 <div>
-                  <strong>Location &amp; Region</strong>
-                  <span>United Arab Emirates &amp; Middle East</span>
+                  <strong>Address &amp; Region</strong>
+                  <span>
+                    Business Centre, Sharjah Publishing City Free Zone, Sharjah, United Arab
+                    Emirates
+                  </span>
                 </div>
               </div>
               <div className="enquiry-contact-item">
                 <Mail aria-hidden="true" />
                 <div>
                   <strong>Direct Email</strong>
-                  <a href="mailto:jishnubsv@gmail.com">jishnubsv@gmail.com</a>
+                  <a href="mailto:info@craniomed.me">info@craniomed.me</a>
                 </div>
               </div>
               <div className="enquiry-contact-item">
@@ -669,8 +672,8 @@ export function AcademyPage() {
             <a href="#academy-enquiry">
               Training enquiry <ArrowUpRight aria-hidden="true" />
             </a>
-            <a className="footer-contact-link" href="mailto:jishnubsv@gmail.com">
-              jishnubsv@gmail.com
+            <a className="footer-contact-link" href="mailto:info@craniomed.me">
+              info@craniomed.me
             </a>
             <span className="footer-note">UAE &amp; Middle East Coverage</span>
           </div>
