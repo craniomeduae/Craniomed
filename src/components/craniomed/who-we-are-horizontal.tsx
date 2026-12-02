@@ -156,6 +156,15 @@ export function WhoWeAreHorizontal() {
               study meets hospital standards without the hospital stay.
             </p>
 
+            <div className="who-reveal-item who-intro-experience">
+              <h3>Experience That Makes a Difference</h3>
+              <p>
+                With over 20 years of combined professional experience, our team brings extensive
+                expertise in clinical neurophysiology, EEG monitoring, electrodiagnostic studies,
+                and intraoperative neurophysiological monitoring.
+              </p>
+            </div>
+
             <div className="who-reveal-item who-intro-signals">
               <div className="who-signal-graphic" aria-hidden="true">
                 <svg viewBox="0 0 420 60" fill="none" className="who-eeg-trace">

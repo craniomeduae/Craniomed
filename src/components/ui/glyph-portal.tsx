@@ -321,10 +321,10 @@ export default function GlyphPortal({
       section.dataset["gpChoosing"] = String(choosing);
       field.style.clipPath = t >= 1 ? "none" : `url(#${clipId})`;
       section.style.setProperty("--gp-caption", String(1 - smooth(0.01, 0.16, p)));
-      section.style.setProperty("--gp-reveal", String(isStatic ? 1 : smooth(0.78, 0.9, p)));
+      section.style.setProperty("--gp-reveal", String(isStatic ? 1 : smooth(0.68, 0.84, p)));
       section.style.setProperty("--gp-field-scale", String(1 + 0.16 * smooth(0, 0.82, p)));
       section.style.setProperty("--gp-caption-hit", p < 0.08 ? "auto" : "none");
-      section.dataset["gpEntered"] = String(p >= 0.9);
+      section.dataset["gpEntered"] = String(p >= 0.82);
       section.dataset["gpProgress"] = p.toFixed(5);
       if (p !== lastProgress) {
         lastProgress = p;

@@ -862,7 +862,7 @@ export function Index() {
 
       <GlyphPortal
         word="CRANIOMED"
-        scrollLength={1.8}
+        scrollLength={1.6}
         interactive={true}
         enterLabel="Enter footer"
         className="gp-footer-portal"
@@ -882,6 +882,30 @@ export function Index() {
           </div>
         }
       >
+        <div className="gp-footer-arrival section-container">
+          <div className="gp-footer-arrival-copy">
+            <p className="gp-footer-arrival-eyebrow">
+              <span /> CRANIOMED · UAE &amp; MIDDLE EAST
+            </p>
+            <h2>
+              Hospital-grade neurodiagnostics.
+              <br />
+              <span>Wherever care happens.</span>
+            </h2>
+            <p>
+              EEG, intraoperative neuromonitoring, and polysomnography across the home, ICU, and
+              operating room.
+            </p>
+          </div>
+          <div className="gp-footer-arrival-actions">
+            <a className="gp-footer-cta-primary" href="#contact">
+              General enquiry <ArrowRight aria-hidden="true" />
+            </a>
+            <a className="gp-footer-cta-secondary" href="mailto:jishnubsv@gmail.com">
+              jishnubsv@gmail.com <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+        </div>
         <footer className="site-footer">
           <div className="footer-main section-container">
             <div className="footer-brand">
