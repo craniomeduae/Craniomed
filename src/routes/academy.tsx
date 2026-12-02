@@ -1,5 +1,10 @@
 import { BrandLogo, SiteHeader } from "@/components/craniomed/site-header";
 import { Button } from "@/components/ui/button";
+import {
+  ENQUIRY_EMAIL_REGEX,
+  getGoogleScriptUrl,
+  submitGoogleSheetEnquiry,
+} from "@/lib/enquiry-submit";
 import heroBrain from "@/assets/neural-signal-hero.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -105,12 +110,6 @@ const learningApproachCards = [
   },
 ] as const;
 
-function getGoogleScriptUrl() {
-  return (import.meta.env["NEXT_PUBLIC_GOOGLE_SCRIPT_URL"] as string | undefined)?.trim() || "";
-}
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function AcademyPage() {
   const [formData, setFormData] = useState({
     name: "",
@@ -147,7 +146,7 @@ export function AcademyPage() {
     }
     if (!email) {
       errors.email = "Email address is required.";
-    } else if (!EMAIL_PATTERN.test(email)) {
+    } else if (!ENQUIRY_EMAIL_REGEX.test(email)) {
       errors.email = "Please enter a valid email address.";
     }
     if (!message) errors.message = "Message is required.";
@@ -190,35 +189,11 @@ export function AcademyPage() {
 
     try {
       const formattedMessage = `[Academy Enquiry — ${formData.area}]\nPhone: ${formData.phone.trim()}\n\n${formData.message.trim()}`;
-      const response = await fetch(scriptUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          message: formattedMessage,
-          date: new Date().toISOString(),
-        }),
+      const { confirmed, errorDetail, networkError } = await submitGoogleSheetEnquiry(scriptUrl, {
+        name: formData.name,
+        email: formData.email,
+        message: formattedMessage,
       });
-
-      let confirmed = false;
-      let errorDetail = "";
-
-      if (response.ok) {
-        const text = await response.text();
-        try {
-          const data = JSON.parse(text);
-          if (data && (data.result === "success" || data.status === "success" || data.success === true)) {
-            confirmed = true;
-          } else if (data?.error || data?.message) {
-            errorDetail = data.error || data.message;
-          } else {
-            confirmed = true;
-          }
-        } catch {
-          confirmed = response.status === 200;
-        }
-      }
 
       if (confirmed) {
         setSubmitStatus("success");
@@ -233,6 +208,11 @@ export function AcademyPage() {
           message: "",
         });
         setFormErrors({});
+      } else if (networkError) {
+        setSubmitStatus("error");
+        setFormMessage(
+          "Unable to send your enquiry right now. Please check your network connection and try again.",
+        );
       } else {
         setSubmitStatus("error");
         setFormMessage(
@@ -240,11 +220,6 @@ export function AcademyPage() {
             "Unable to send your enquiry right now. Please try again or email jishnubsv@gmail.com.",
         );
       }
-    } catch {
-      setSubmitStatus("error");
-      setFormMessage(
-        "Unable to send your enquiry right now. Please check your network connection and try again.",
-      );
     } finally {
       setIsSubmitting(false);
     }

@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook";
 import GlyphPortal from "@/components/ui/glyph-portal";
 import { additionalServices, services } from "@/lib/craniomed-content";
+import {
+  ENQUIRY_EMAIL_REGEX,
+  getGoogleScriptUrl,
+  submitGoogleSheetEnquiry,
+} from "@/lib/enquiry-submit";
 import heroBrain from "@/assets/neural-signal-hero.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -254,16 +259,6 @@ function ServiceIllustration({ type }: { type: (typeof services)[number]["visual
   );
 }
 
-function getGoogleScriptUrl() {
-  return (
-    (import.meta.env["NEXT_PUBLIC_GOOGLE_SCRIPT_URL"] as string | undefined) ||
-    (typeof process !== "undefined" ? process.env?.["NEXT_PUBLIC_GOOGLE_SCRIPT_URL"] : undefined) ||
-    ""
-  );
-}
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function Index() {
   const [formData, setFormData] = useState({
     name: "",
@@ -305,7 +300,7 @@ export function Index() {
 
     if (!formData.email.trim()) {
       nextErrors.email = "Email address is required.";
-    } else if (!EMAIL_REGEX.test(formData.email.trim())) {
+    } else if (!ENQUIRY_EMAIL_REGEX.test(formData.email.trim())) {
       nextErrors.email = "Please enter a valid email address.";
     }
 
@@ -344,57 +339,23 @@ export function Index() {
     setSubmitStatus("idle");
     setFormMessage("");
 
-    const now = new Date();
-    const payload = {
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      message: formData.message.trim(),
-      date: now.toISOString(),
-      // Column title variations to ensure compatibility with sheet headers
-      Name: formData.name.trim(),
-      Email: formData.email.trim(),
-      Message: formData.message.trim(),
-      Date: now.toISOString(),
-    };
-
     try {
-      const response = await fetch(scriptUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8",
-        },
-        body: JSON.stringify(payload),
+      const { confirmed, errorDetail, networkError } = await submitGoogleSheetEnquiry(scriptUrl, {
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
       });
-
-      let confirmed = false;
-      let errorDetail = "";
-
-      if (response.ok) {
-        try {
-          const text = await response.text();
-          const data = JSON.parse(text);
-          if (
-            data &&
-            (data.success === true || data.result === "success" || data.status === "success")
-          ) {
-            confirmed = true;
-          } else if (data && data.error) {
-            errorDetail = String(data.error);
-          } else if (data && data.success === false) {
-            errorDetail = "The service could not save the enquiry.";
-          } else {
-            confirmed = true;
-          }
-        } catch {
-          confirmed = response.status === 200;
-        }
-      }
 
       if (confirmed) {
         setSubmitStatus("success");
         setFormMessage("Thank you. Your enquiry has been received and saved.");
         setFormData({ name: "", email: "", message: "" });
         setFormErrors({});
+      } else if (networkError) {
+        setSubmitStatus("error");
+        setFormMessage(
+          "Unable to send your enquiry right now. Please check your network connection and try again.",
+        );
       } else {
         setSubmitStatus("error");
         setFormMessage(
@@ -402,11 +363,6 @@ export function Index() {
             "Unable to send your enquiry right now. Please try again or contact us directly.",
         );
       }
-    } catch {
-      setSubmitStatus("error");
-      setFormMessage(
-        "Unable to send your enquiry right now. Please check your network connection and try again.",
-      );
     } finally {
       setIsSubmitting(false);
     }
