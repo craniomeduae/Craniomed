@@ -123,7 +123,7 @@ describe("CRANIOMED assistant request limits", () => {
 
       const pricing = await ask("How much does it cost?");
       expect(pricing).toContain("insurance");
-      expect(pricing).toContain("jishnubsv@gmail.com");
+      expect(pricing).toContain("info@craniomed.me");
 
       const eegReply = await ask("What EEG services do you offer?");
       expect(eegReply).toContain("Ambulatory EEG");

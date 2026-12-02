@@ -1,4 +1,5 @@
 import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
+import { ContactIdBadge } from "@/components/craniomed/contact-id-badge";
 import { ServicesOrbitalGrid } from "@/components/craniomed/services-orbital-grid";
 import { BrandLogo, SiteHeader } from "@/components/craniomed/site-header";
 import { WhoWeAreHorizontal } from "@/components/craniomed/who-we-are-horizontal";
@@ -602,55 +603,12 @@ export function Index() {
                 Craniomed provides hospital-grade neurodiagnostic services across the UAE and Middle East. Share your enquiry below or reach our clinical team directly.
               </p>
 
-              <div className="enquiry-contact-details">
-                <div className="enquiry-contact-item">
-                  <MapPin aria-hidden="true" />
-                  <div>
-                    <strong>Address & Region</strong>
-                    <span>United Arab Emirates & Middle East</span>
-                  </div>
-                </div>
-                <div className="enquiry-contact-item">
-                  <Mail aria-hidden="true" />
-                  <div>
-                    <strong>Direct Email</strong>
-                    <a href="mailto:jishnubsv@gmail.com">jishnubsv@gmail.com</a>
-                  </div>
-                </div>
-                <div className="enquiry-contact-item">
-                  <Phone aria-hidden="true" />
-                  <div>
-                    <strong>Phone / Coordination Desk</strong>
-                    <span>+971 4 123 4567</span>
-                  </div>
-                </div>
-                <div className="enquiry-contact-item">
-                  <Clock3 aria-hidden="true" />
-                  <div>
-                    <strong>Turnaround Standard</strong>
-                    <span>Scheduling in 48 hours · Reports in 5 business days</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="contact-map-container">
-                <div className="contact-map-header">
-                  <span className="contact-map-dot" />
-                  <span>CRANIOMED UAE COVERAGE REGION</span>
-                </div>
-                <iframe
-                  title="Craniomed United Arab Emirates Coverage"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3700000!2d54.0!3d24.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5e48dfb1ab12b1%3A0x33d32f56c0080aa7!2sUnited%20Arab%20Emirates!5e0!3m2!1sen!2sae!4v1700000000000!5m2!1sen!2sae"
-                  className="contact-map-frame"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              </div>
+              <ContactIdBadge />
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <form className="enquiry-form" onSubmit={handleEnquiry} noValidate>
+            <div className="enquiry-right-column">
+              <form className="enquiry-form" onSubmit={handleEnquiry} noValidate>
               <div className="form-topline">
                 <span>ENQUIRY FORM</span>
                 <span>01 / CRANIOMED</span>
@@ -745,7 +703,22 @@ export function Index() {
                     ? "This form is not connected to a sending service. Your message will not be sent or saved."
                     : "")}
               </p>
-            </form>
+              </form>
+              <div className="contact-map-container">
+                <div className="contact-map-header">
+                  <span className="contact-map-dot" />
+                  <span>SHARJAH PUBLISHING CITY FREE ZONE · UAE</span>
+                </div>
+                <iframe
+                  title="Craniomed — Business Centre, Sharjah Publishing City Free Zone, Sharjah, UAE"
+                  src="https://maps.google.com/maps?q=Business%20Centre%2C%20Sharjah%20Publishing%20City%20Free%20Zone%2C%20Sharjah%2C%20United%20Arab%20Emirates&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                  className="contact-map-frame"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            </div>
           </Reveal>
         </div>
       </section>
@@ -783,11 +756,11 @@ export function Index() {
               <span>Ready within 48 hours.</span>
             </h2>
             <div className="gp-footer-contact-grid">
-              <a className="gp-footer-contact-card" href="mailto:jishnubsv@gmail.com">
+              <a className="gp-footer-contact-card" href="mailto:info@craniomed.me">
                 <Mail aria-hidden="true" />
                 <div>
                   <span>DIRECT EMAIL</span>
-                  <strong>jishnubsv@gmail.com</strong>
+                  <strong>info@craniomed.me</strong>
                 </div>
               </a>
               <a className="gp-footer-contact-card" href="tel:+97141234567">
@@ -800,8 +773,11 @@ export function Index() {
               <div className="gp-footer-contact-card">
                 <MapPin aria-hidden="true" />
                 <div>
-                  <span>SERVICE COVERAGE</span>
-                  <strong>Dubai · Abu Dhabi · Northern Emirates</strong>
+                  <span>ADDRESS &amp; REGION</span>
+                  <strong>
+                    Business Centre, Sharjah Publishing City Free Zone, Sharjah, United Arab
+                    Emirates
+                  </strong>
                 </div>
               </div>
               <div className="gp-footer-contact-card">
@@ -845,7 +821,7 @@ export function Index() {
                   <div className="craniomed-badge-fields">
                     <div>
                       <span>EMAIL</span>
-                      <strong>jishnubsv@gmail.com</strong>
+                      <strong>info@craniomed.me</strong>
                     </div>
                     <div>
                       <span>PHONE</span>
@@ -916,8 +892,8 @@ export function Index() {
               <a href="#contact">
                 General enquiry <ArrowUpRight aria-hidden="true" />
               </a>
-              <a className="footer-contact-link" href="mailto:jishnubsv@gmail.com">
-                jishnubsv@gmail.com
+              <a className="footer-contact-link" href="mailto:info@craniomed.me">
+                info@craniomed.me
               </a>
               <span className="footer-note">UAE & Middle East Coverage</span>
             </div>

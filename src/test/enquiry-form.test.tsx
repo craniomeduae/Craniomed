@@ -214,4 +214,43 @@ describe("Enquiry Form", () => {
     expect(nameInput.value).toBe("Jane Smith");
     expect(submitButton).not.toBeDisabled();
   });
+
+  it("renders a single hanging Contact ID badge with clickable email and phone links while preserving the footer badge", () => {
+    const { container } = renderWithProviders();
+
+    const contactSection = container.querySelector("#contact");
+    expect(contactSection).not.toBeNull();
+
+    // Must not render separate boxes or card grids for the four contact details
+    expect(contactSection!.querySelectorAll(".enquiry-contact-item")).toHaveLength(0);
+    expect(contactSection!.querySelectorAll(".contact-badges-grid")).toHaveLength(0);
+
+    // Single hanging ID badge inside #contact
+    const idCards = contactSection!.querySelectorAll(".contact-id-lanyard-stage");
+    expect(idCards).toHaveLength(1);
+    const idCard = idCards[0]!;
+
+    expect(idCard).toHaveTextContent("CRANIOMED");
+    expect(idCard).toHaveTextContent("ADDRESS & REGION");
+    expect(idCard).toHaveTextContent(
+      "Business Centre, Sharjah Publishing City Free Zone, Sharjah, United Arab Emirates",
+    );
+    expect(idCard).toHaveTextContent("TURNAROUND STANDARD");
+    expect(idCard).toHaveTextContent("Scheduling in 48 hours · Reports in 5 business days");
+
+    const emailLink = idCard.querySelector('a[href="mailto:info@craniomed.me"]');
+    expect(emailLink).not.toBeNull();
+    expect(emailLink).toHaveTextContent("info@craniomed.me");
+
+    const phoneLink = idCard.querySelector('a[href="tel:+97141234567"]');
+    expect(phoneLink).not.toBeNull();
+    expect(phoneLink).toHaveTextContent("+971 4 123 4567");
+
+    // Flip control, map under form, and footer lanyard badge remain intact
+    expect(idCard.querySelector("button")).toHaveTextContent("Show back");
+    expect(
+      contactSection!.querySelector(".enquiry-right-column .enquiry-form + .contact-map-container"),
+    ).not.toBeNull();
+    expect(container.querySelector(".gp-footer-lanyard-wrap .craniomed-badge-front")).toBeTruthy();
+  });
 });

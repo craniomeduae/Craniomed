@@ -558,6 +558,7 @@ export default function LanyardBadge({
     flipRef.current = flip;
     const onDown = (e: PointerEvent) => {
       if (e.button > 0) return;
+      if (e.target instanceof Element && e.target.closest("a, button")) return;
       const [x, y] = local(e);
       const T = pts[iT];
       if (!T) return;
@@ -847,6 +848,7 @@ export default function LanyardBadge({
         tabIndex={0}
         aria-label="Badge. Drag to swing, press to flip."
         onKeyDown={(e) => {
+          if (e.target !== cardRef.current) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             flipRef.current();
@@ -889,12 +891,18 @@ export default function LanyardBadge({
             transformStyle: "preserve-3d",
           }}
         >
-          <div style={face}>
+          <div style={{ ...face, pointerEvents: showBack ? "none" : "auto" }}>
             {front ?? defaultFront}
             {slot}
             {shade}
           </div>
-          <div style={{ ...face, transform: "rotateY(180deg)" }}>
+          <div
+            style={{
+              ...face,
+              transform: "rotateY(180deg)",
+              pointerEvents: showBack ? "auto" : "none",
+            }}
+          >
             {back ?? defaultBack}
             {slot}
             {shade}
