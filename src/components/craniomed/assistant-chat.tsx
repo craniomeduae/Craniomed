@@ -517,7 +517,7 @@ export function ChatWorkspace({ conversationId }: { conversationId: string }) {
           </div>
           <Link className="chat-back-link" to="/">
             <ArrowLeft aria-hidden="true" className="size-4" />
-            <span>Website</span>
+            <span>Back</span>
           </Link>
         </div>
 
