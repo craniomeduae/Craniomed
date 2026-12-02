@@ -19,6 +19,7 @@ describe("CRANIOMED assistant request limits", () => {
       "QSART / QEEG",
       "TCP",
       "Nerve Conduction Studies (NCS)",
+      "Polysomnography (Sleep Study Level 2–4)",
     ]);
   });
 

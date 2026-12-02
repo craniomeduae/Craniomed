@@ -526,7 +526,7 @@ export function Index() {
         <div className="section-container">
           <Reveal>
             <SectionHeading
-              description="Seven confirmed hospital-grade neurodiagnostic services across UAE & Middle East."
+              description="Eight confirmed hospital-grade neurodiagnostic services across UAE & Middle East."
               eyebrow="OUR SERVICES"
               index="01"
               title="Comprehensive neurodiagnostic solutions."
