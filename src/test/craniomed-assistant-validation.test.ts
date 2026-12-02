@@ -8,6 +8,7 @@ import {
   prepareAssistantHistory,
 } from "@/lib/craniomed-assistant-validation";
 import { additionalServices, services } from "@/lib/craniomed-content";
+import { streamCraniomedAssistant } from "@/lib/craniomed-assistant.server";
 
 describe("CRANIOMED assistant request limits", () => {
   it("lists all confirmed CRANIOMED services", () => {
@@ -88,5 +89,29 @@ describe("CRANIOMED assistant request limits", () => {
 
     expect(assistantRequestSchema.safeParse(accepted).success).toBe(true);
     expect(assistantRequestSchema.safeParse(rejected).success).toBe(false);
+  });
+
+  it("streams a grounded SSE reply even without LOVABLE_API_KEY", async () => {
+    const prevKey = process.env["LOVABLE_API_KEY"];
+    delete process.env["LOVABLE_API_KEY"];
+    try {
+      const response = await streamCraniomedAssistant(
+        [{ role: "user", content: "What EEG services do you offer?" }],
+        new AbortController().signal,
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toContain("text/event-stream");
+      const text = await response.text();
+      expect(text).toContain("response.output_text.delta");
+      expect(text).toContain("data: [DONE]");
+      const reply = text
+        .split("\n")
+        .filter((line) => line.startsWith("data:") && !line.includes("[DONE]"))
+        .map((line) => (JSON.parse(line.slice(5).trim()) as { delta?: string }).delta ?? "")
+        .join("");
+      expect(reply).toContain("Ambulatory EEG");
+    } finally {
+      if (prevKey !== undefined) process.env["LOVABLE_API_KEY"] = prevKey;
+    }
   });
 });
