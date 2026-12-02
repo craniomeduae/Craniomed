@@ -91,12 +91,17 @@ describe("CRANIOMED assistant request limits", () => {
     expect(assistantRequestSchema.safeParse(rejected).success).toBe(false);
   });
 
-  it("streams a grounded SSE reply even without LOVABLE_API_KEY", async () => {
-    const prevKey = process.env["LOVABLE_API_KEY"];
+  it("streams a grounded SSE reply tailored to user intent even without external API keys", async () => {
+    const prevLovable = process.env["LOVABLE_API_KEY"];
+    const prevOpenAi = process.env["OPENAI_API_KEY"];
+    const prevGemini = process.env["GEMINI_API_KEY"];
     delete process.env["LOVABLE_API_KEY"];
-    try {
+    delete process.env["OPENAI_API_KEY"];
+    delete process.env["GEMINI_API_KEY"];
+
+    async function ask(prompt: string) {
       const response = await streamCraniomedAssistant(
-        [{ role: "user", content: "What EEG services do you offer?" }],
+        [{ role: "user", content: prompt }],
         new AbortController().signal,
       );
       expect(response.status).toBe(200);
@@ -104,14 +109,28 @@ describe("CRANIOMED assistant request limits", () => {
       const text = await response.text();
       expect(text).toContain("response.output_text.delta");
       expect(text).toContain("data: [DONE]");
-      const reply = text
+      return text
         .split("\n")
         .filter((line) => line.startsWith("data:") && !line.includes("[DONE]"))
         .map((line) => (JSON.parse(line.slice(5).trim()) as { delta?: string }).delta ?? "")
         .join("");
-      expect(reply).toContain("Ambulatory EEG");
+    }
+
+    try {
+      const greeting = await ask("hi");
+      expect(greeting).toContain("CRANIOMED’s information assistant");
+      expect(greeting).not.toContain("Welcome to CRANIOMED");
+
+      const pricing = await ask("How much does it cost?");
+      expect(pricing).toContain("insurance");
+      expect(pricing).toContain("jishnubsv@gmail.com");
+
+      const eegReply = await ask("What EEG services do you offer?");
+      expect(eegReply).toContain("Ambulatory EEG");
     } finally {
-      if (prevKey !== undefined) process.env["LOVABLE_API_KEY"] = prevKey;
+      if (prevLovable !== undefined) process.env["LOVABLE_API_KEY"] = prevLovable;
+      if (prevOpenAi !== undefined) process.env["OPENAI_API_KEY"] = prevOpenAi;
+      if (prevGemini !== undefined) process.env["GEMINI_API_KEY"] = prevGemini;
     }
   });
 });
