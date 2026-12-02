@@ -1,11 +1,8 @@
 import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
-import {
-  ServiceCardArticle,
-  ServicesOrbitalGrid,
-  type ServiceCardItem,
-} from "@/components/craniomed/services-orbital-grid";
+import { ServicesOrbitalGrid } from "@/components/craniomed/services-orbital-grid";
 import { WhoWeAreHorizontal } from "@/components/craniomed/who-we-are-horizontal";
 import { Button } from "@/components/ui/button";
+import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook";
 import { additionalServices, services } from "@/lib/craniomed-content";
 import logoMark from "@/assets/craniomed-symbol.png";
 import logoWordmark from "@/assets/craniomed-wordmark.png";
@@ -96,21 +93,13 @@ function Reveal({
   );
 }
 
-function ServiceCard({
-  service,
-  index,
-  metaLabel = "SERVICE",
-}: {
-  service: ServiceCardItem;
-  index: number;
-  metaLabel?: string;
-}) {
-  return (
-    <Reveal className="service-reveal" delay={index * 70} key={service.id}>
-      <ServiceCardArticle service={service} metaLabel={metaLabel} />
-    </Reveal>
-  );
-}
+const additionalServiceSheets: FolderSheet[] = additionalServices.map((service) => ({
+  image: service.image,
+  alt: service.name,
+  code: `Service ${service.number}`,
+  title: service.name,
+  detail: service.description,
+}));
 
 function SectionHeading({
   eyebrow,
@@ -575,28 +564,41 @@ export function Index() {
 
           <div className="additional-services-block">
             <Reveal>
-              <div className="additional-services-header">
-                <p className="section-eyebrow">
-                  <span />
-                  ADDITIONAL SERVICES
-                </p>
-                <h3>Equipment rental & clinical training.</h3>
-                <p>
-                  Supporting hospital neurodiagnostic programs and clinical teams with equipment
-                  rentals, professional workshops, and hands-on technologist training.
-                </p>
+              <div className="additional-services-top">
+                <div className="additional-services-header">
+                  <p className="section-eyebrow">
+                    <span />
+                    ADDITIONAL SERVICES
+                  </p>
+                  <h3>Equipment rental & clinical training.</h3>
+                  <p>
+                    Supporting hospital neurodiagnostic programs and clinical teams with equipment
+                    rentals, professional workshops, and hands-on technologist training. Click the
+                    clinical dossier below to inspect all additional services.
+                  </p>
+                </div>
+                <a className="section-action-cue" href="#contact">
+                  <span>Enquire about training & rental</span>
+                  <span className="section-action-arrow" aria-hidden="true">
+                    <ArrowUpRight />
+                  </span>
+                </a>
               </div>
             </Reveal>
-            <div className="additional-service-grid">
-              {additionalServices.map((service, index) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                  index={index}
-                  metaLabel="ADDITIONAL SERVICE"
-                />
-              ))}
-            </div>
+            <FrostedFolderLookbook
+              title="Additional Services"
+              subtitle="Equipment Rental & Training"
+              line="Craniomed · UAE & Middle East"
+              footer="Hospital-grade solutions"
+              wordmark="CRANIOMED"
+              openLabel="Open additional services"
+              closeLabel="Close dossier"
+              tint="#3b82f6"
+              paper="#f4f8fb"
+              background="#0b1a30"
+              height="clamp(540px, 70svh, 640px)"
+              sheets={additionalServiceSheets}
+            />
           </div>
         </div>
       </section>

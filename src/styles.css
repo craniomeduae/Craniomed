@@ -669,9 +669,17 @@
   border-top: 1px solid var(--border);
 }
 
+.additional-services-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-bottom: 34px;
+}
+
 .additional-services-header {
   max-width: 680px;
-  margin-bottom: 34px;
 }
 
 .additional-services-header h3 {
