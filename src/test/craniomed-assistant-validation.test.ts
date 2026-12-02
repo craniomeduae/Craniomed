@@ -118,7 +118,7 @@ describe("CRANIOMED assistant request limits", () => {
 
     try {
       const greeting = await ask("hi");
-      expect(greeting).toContain("CRANIOMED’s website information assistant");
+      expect(greeting).toContain("CRANIOMED’s assistant");
       expect(greeting).not.toContain("Welcome to CRANIOMED");
 
       const pricing = await ask("How much does it cost?");
@@ -133,7 +133,7 @@ describe("CRANIOMED assistant request limits", () => {
       expect(sleepCompare).toContain("Level 3");
 
       const experience = await ask("what is yor experience");
-      expect(experience).toContain("20+ Years Combined Experience");
+      expect(experience).toContain("20+ years");
 
       const security = await ask("what is security ypu provide");
       expect(security).toContain("Encrypted Neuro Telemetry");
@@ -142,10 +142,15 @@ describe("CRANIOMED assistant request limits", () => {
       expect(trust).toContain("ABRET-Certified Technologists");
 
       const weakness = await ask("what is your team weakness");
-      expect(weakness).toContain("scope and practical limitations");
+      expect(weakness).toContain("scope and boundaries");
 
       const academy = await ask("what acadamical services");
       expect(academy).toContain("Craniomed Academy");
+
+      const additional = await ask("additional service");
+      expect(additional).toContain("Additional Services");
+      expect(additional).toContain("Medical Equipment Rental");
+      expect(additional).not.toContain("eight core neurodiagnostic services");
 
       const contact = await ask("how contact");
       expect(contact).toContain("+971 4 123 4567");
@@ -165,11 +170,12 @@ describe("CRANIOMED assistant request limits", () => {
         trust,
         weakness,
         academy,
+        additional,
         contact,
         about,
         websiteGuide,
       ]);
-      expect(distinctReplies.size).toBe(8);
+      expect(distinctReplies.size).toBe(9);
 
       const prepRes = await streamCraniomedAssistant(
         [

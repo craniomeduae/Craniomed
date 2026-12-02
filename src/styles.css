@@ -2694,24 +2694,23 @@
 }
 
 .gp-footer-arrival {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr);
+  align-items: center;
   gap: 36px;
-  flex-wrap: wrap;
-  padding-top: clamp(72px, 11vh, 132px);
-  padding-bottom: clamp(40px, 6vh, 72px);
+  padding-top: clamp(20px, 4vh, 44px);
+  padding-bottom: clamp(24px, 4vh, 48px);
 }
 
-.gp-footer-arrival-copy {
-  max-width: 700px;
+.gp-footer-contact-panel {
+  max-width: 660px;
 }
 
 .gp-footer-arrival-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 18px;
+  margin: 0 0 14px;
   color: oklch(0.76 0.08 26.33);
   font-size: 10px;
   font-weight: 700;
@@ -2725,26 +2724,193 @@
   background: var(--brand-red);
 }
 
-.gp-footer-arrival-copy h2 {
-  margin: 0 0 16px;
+.gp-footer-contact-panel h2 {
+  margin: 0 0 22px;
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: clamp(32px, 3.8vw, 52px);
+  font-size: clamp(28px, 3.2vw, 44px);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
-.gp-footer-arrival-copy h2 span {
+.gp-footer-contact-panel h2 span {
   color: oklch(0.76 0.08 26.33);
 }
 
-.gp-footer-arrival-copy > p:last-child {
-  margin: 0;
-  max-width: 560px;
-  color: oklch(0.82 0.022 238);
-  font-size: 15px;
-  line-height: 1.75;
+.gp-footer-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.gp-footer-contact-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid color-mix(in oklab, var(--clinical) 16%, transparent);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--clinical) 5%, transparent);
+  color: #ffffff;
+  text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+a.gp-footer-contact-card:hover {
+  border-color: var(--brand-red);
+  background: color-mix(in oklab, var(--clinical) 10%, transparent);
+}
+
+.gp-footer-contact-card svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: oklch(0.76 0.08 26.33);
+  flex-shrink: 0;
+}
+
+.gp-footer-contact-card span {
+  display: block;
+  margin-bottom: 2px;
+  color: oklch(0.74 0.024 238);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.gp-footer-contact-card strong {
+  display: block;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.gp-footer-lanyard-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.craniomed-badge-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 34px 16px 14px;
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+}
+
+.craniomed-badge-front {
+  background: linear-gradient(160deg, #f8fbff 0%, #eaf1fa 100%);
+  color: #0b1a30;
+}
+
+.craniomed-badge-back {
+  background: linear-gradient(165deg, #0b1a30 0%, #142f54 100%);
+  color: #f4f8fb;
+}
+
+.craniomed-badge-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.craniomed-badge-top svg {
+  width: 12px;
+  height: 12px;
+  color: #c8a96e;
+}
+
+.craniomed-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-red);
+}
+
+.craniomed-badge-brand strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0b1a30;
+  line-height: 1.1;
+}
+
+.craniomed-badge-brand span {
+  display: block;
+  margin-top: 2px;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #475569;
+}
+
+.craniomed-badge-divider {
+  width: 28px;
+  height: 2px;
+  background: var(--brand-red);
+  margin: 4px 0;
+}
+
+.craniomed-badge-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.craniomed-badge-fields span {
+  display: block;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
+}
+
+.craniomed-badge-fields strong {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.craniomed-badge-foot {
+  padding-top: 6px;
+  border-top: 1px solid currentColor;
+  border-color: color-mix(in oklab, currentColor 18%, transparent);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.72;
+  text-align: center;
+}
+
+@media (max-width: 959px) {
+  .gp-footer-arrival {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 599px) {
+  .gp-footer-contact-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .gp-footer-arrival-actions {

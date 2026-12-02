@@ -18,6 +18,7 @@ type ServiceId = (typeof services)[number]["id"];
 type ContextTopic =
   | ServiceId
   | "academy"
+  | "additional"
   | "rental"
   | "security"
   | "trust"
@@ -55,6 +56,9 @@ function getPriorContextTopic(messages: AssistantChatMessage[]): ContextTopic {
   for (const msg of prior) {
     const ids = detectTopicIds(msg.content);
     if (ids.length > 0) return ids[0] ?? "";
+    if (/\badditional\s*service\w*\b/i.test(msg.content)) {
+      return "additional";
+    }
     if (/\b(acad\w*|train\w*|workshop\w*|seminar\w*|vep|bera)\b/i.test(msg.content)) {
       return "academy";
     }
@@ -79,43 +83,41 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
   const q = lastUser.trim().toLowerCase();
   const priorTopic = getPriorContextTopic(messages);
 
-  // 1. Short greeting
+  // 1. Greeting
   if (
     /^(hi|hello|hey|good\s*(morning|afternoon|evening)|salam|greetings|assalam|hola|how are you)[!.,?\s]*$/i.test(
       q,
     )
   ) {
     return (
-      "Hello! I’m CRANIOMED’s website information assistant. I can answer questions across everything on our site — " +
-      "our **8 neurodiagnostic services**, **patient preparation & modality comparisons**, **team experience & ABRET credentials**, " +
-      "**HIPAA data security**, **48h scheduling & 5-day reporting**, **Equipment Rental**, **Craniomed Academy**, and **how to contact us**. What would you like to explore?"
+      "Hello! I’m CRANIOMED’s assistant. I can help with clear, straightforward answers about our neurodiagnostic services, " +
+      "patient preparation, team credentials, data security, **Craniomed Academy**, equipment rental, and booking across the UAE. How may I assist you?"
     );
   }
 
-  // 2. Polite thank-you / acknowledgment
+  // 2. Polite acknowledgment
   if (/^(thanks|thank\s*you|thx|ok|okay|great|got it|cool|helpful|nice)[!.,?\s]*$/i.test(q)) {
     return (
-      "You’re very welcome! Ask me anytime about any CRANIOMED test, preparation tips, data security, Craniomed Academy, " +
-      "or reach our coordination desk directly at **jishnubsv@gmail.com** or **+971 4 123 4567**."
+      "You’re very welcome. Please feel free to ask any other questions, or contact our coordination desk anytime at **jishnubsv@gmail.com** or **+971 4 123 4567**."
     );
   }
 
-  // 3. Limitations / Weaknesses / Scope Boundaries (checked BEFORE team/experience so "team weakness" gets an honest, specific answer)
+  // 3. Scope, Limitations & Weaknesses
   if (
     /\b(weak\w*|flaw\w*|shortcom\w*|disadvant\w*|drawback\w*|limit\w*|gap\w*|what\s+don'?t\s+you|what\s+can'?t\s+you|cannot\s+do|not\s+offer|cons\b)\b/.test(
       q,
     )
   ) {
     return (
-      "Here is a transparent look at CRANIOMED’s **scope and practical limitations** based on what we provide:\n\n" +
-      "• **Diagnostic & Educational Focus Only**: CRANIOMED specializes in neurodiagnostic testing, monitoring, hospital equipment rental, and clinical education. We are not an emergency room, do not prescribe medications, and do not provide direct medical treatment — your physician uses our neurologist-signed report to guide treatment.\n" +
-      "• **Standard Turnaround Windows**: Elective/referred studies are scheduled within **48 hours** and formal physician reports take **5 business days** (rather than walk-in instant reporting).\n" +
-      "• **No Public Fixed Pricing or Clinician Roster Online**: Exact study fees, insurance coverage arrangements, and upcoming **Craniomed Academy** cohort dates vary by case and are provided directly via **jishnubsv@gmail.com** or **+971 4 123 4567** rather than posted as static tables.\n" +
-      "• **Online Privacy Guardrail**: For patient confidentiality, neither this chat assistant nor our online enquiry forms collect private medical records or personal health information (PHI)."
+      "To be transparent, here are CRANIOMED’s practical scope and boundaries:\n\n" +
+      "• **Diagnostics, Not Emergency Treatment**: We focus on neurodiagnostic testing, monitoring, equipment rental, and education—we do not diagnose patients directly, prescribe medication, or provide urgent emergency room care.\n" +
+      "• **Scheduled Turnaround**: Studies are arranged within **48 hours**, with board-certified neurologist reports delivered in **5 business days**.\n" +
+      "• **Custom Pricing & Cohorts**: Specific fees, insurance details, and Academy schedules are shared upon direct enquiry rather than listed as fixed rates online.\n" +
+      "• **Strict Privacy**: Our chat and online forms do not collect private medical records."
     );
   }
 
-  // 4. Personal Medical Symptom / Diagnosis Guardrail (requires personal/treatment context so clinical test questions like "does ICU EEG detect seizures?" pass through)
+  // 4. Personal Symptom / Medical Advice Guardrail
   if (
     /\b(diagnos\w*|prescri\w*|wrong with me|cure|medic\w*|should i take|do i have|i have|i feel|my symptoms)\b/.test(
       q,
@@ -125,42 +127,40 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
       !/\b(hurt|prep\w*|what is|how does|explain)\b/.test(q))
   ) {
     return (
-      "I can explain any of CRANIOMED’s neurodiagnostic tests and website information, but I cannot diagnose symptoms, interpret personal medical cases, or recommend treatment.\n\n" +
-      "Personal health symptoms should be evaluated by a physician or emergency services if urgent. If your doctor has ordered a study (such as EEG, NCS, or Polysomnography), CRANIOMED schedules studies across the UAE within **48 hours**, with board-certified neurologist reports delivered in **5 business days**."
+      "I can explain our diagnostic services in general terms, but I cannot evaluate personal symptoms or provide a diagnosis. Please consult a physician (or urgent care for immediate concerns).\n\n" +
+      "If your doctor has ordered a study such as an EEG, NCS, or sleep study, CRANIOMED can schedule testing across the UAE within **48 hours**."
     );
   }
 
-  // 5. Security, HIPAA Compliance & Data Privacy (Dedicated Panel 04 answer)
+  // 5. Security, HIPAA & Confidentiality
   if (
     /\b(secur\w*|hipaa|privac\w*|confident\w*|encrypt\w*|telemetr\w*|protect\w*|data\s*safe\w*|patient\s*data|phi)\b/.test(
       q,
     )
   ) {
     return (
-      "**Security & Patient Confidentiality at CRANIOMED**:\n\n" +
-      "• **HIPAA Compliant**: All clinical workflows follow strict HIPAA compliance and hospital-grade privacy protocols.\n" +
-      "• **Encrypted Neuro Telemetry**: Recorded brain, nerve, and surgical neurophysiological signals are transmitted securely from the home, ICU, or operating room to our clinical servers.\n" +
-      "• **Secure Physician Remote Access**: Only authorized board-certified neurologists access encrypted studies for clinical interpretation.\n" +
-      "• **Website & Chat Privacy**: Our online General Enquiry form, Academy form, and this chat assistant intentionally advise visitors **not** to enter private medical records online."
+      "CRANIOMED safeguards patient information with hospital-grade security:\n\n" +
+      "• **HIPAA Compliant**: All clinical workflows adhere to strict patient privacy protocols.\n" +
+      "• **Encrypted Neuro Telemetry**: Recorded data is encrypted during transmission from the home, ICU, or operating room.\n" +
+      "• **Restricted Access**: Only authorized board-certified neurologists review studies remotely, and our website forms intentionally exclude private medical files."
     );
   }
 
-  // 6. Trust, Clinical Standards & Quality Assurance (Dedicated Panel 02 + Panel 05 answer)
+  // 6. Trust, Quality Standards & Accreditation
   if (
     /\b(trust\w*|reliab\w*|credib\w*|accredit\w*|standard\w*|accura\w*|verif\w*|qualit\w*|why\s+choose|why\s+craniomed)\b/.test(
       q,
     )
   ) {
     return (
-      "**Why Hospitals, Surgeons & Patients Trust CRANIOMED**:\n\n" +
-      "• **ABRET-Certified Technologists**: On-site specialists trained in precision 10–20 electrode placement, impedance verification, and artifact rejection so signal quality matches hospital labs.\n" +
-      "• **Board-Certified Neurologists**: Independent formal interpretation and oversight meeting strict hospital diagnostic criteria.\n" +
-      "• **Proven Track Record**: Over **20+ years** of combined clinical and technical expertise across the home, hospital ICU, and operating room.\n" +
-      "• **Verified SLAs & Protection**: Predictable **48-hour** scheduling, **5-business-day** reporting, and end-to-end **HIPAA-compliant** data handling across the UAE & Middle East."
+      "Clinicians and families trust CRANIOMED for consistent hospital standards:\n\n" +
+      "• **ABRET-Certified Technologists**: Specialists perform precise electrode placement, impedance verification, and artifact control on-site.\n" +
+      "• **Board-Certified Neurologists**: Every study receives formal clinical interpretation meeting hospital diagnostic criteria.\n" +
+      "• **Proven Experience & SLAs**: Over **20+ years** of combined expertise, **48-hour** scheduling, **5-business-day** reporting, and HIPAA-compliant security."
     );
   }
 
-  // 7. Team Experience & Credentials (Dedicated Panel 01 Experience + Panel 02 Team answer)
+  // 7. Team Experience & Credentials
   if (
     /\b(exper\w*|20\s*\+?|\byears?\b|team|staff|technolog\w*|neurolog\w*|physician\w*|doctor\w*|abret|credent\w*|qualif\w*)\b/.test(
       q,
@@ -168,76 +168,73 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
     !/\b(hospital|clinic|partner)\b/.test(q)
   ) {
     return (
-      "**CRANIOMED’s Clinical Team & Experience**:\n\n" +
-      "• **20+ Years Combined Experience**: Our leadership and clinical staff bring two decades of hands-on expertise in clinical neurophysiology, ambulatory/ICU EEG monitoring, electrodiagnostics (NCS), sleep diagnostics, and intraoperative neuromonitoring (IONM).\n" +
-      "• **On-Site Specialists**: **ABRET-certified technologists** travel directly to patient homes, hospital ICUs, and surgical theatres across the UAE.\n" +
-      "• **Remote Physician Oversight**: **Board-certified neurologists** review recordings remotely and author diagnostic reports within **5 business days**.\n" +
-      "• **Educators at Craniomed Academy**: Our experienced practitioners also lead seminars, live demonstrations, and technician training via `/academy`."
+      "Our clinical team combines **20+ years** of neurodiagnostic and technical expertise:\n\n" +
+      "• **On-Site Specialists**: **ABRET-certified technologists** conduct studies in the home, hospital ICU, and operating room.\n" +
+      "• **Remote Physician Oversight**: **Board-certified neurologists** evaluate recordings and deliver formal reports within **5 business days**.\n" +
+      "• **Clinical Educators**: Senior team members also lead workshops and technician training through Craniomed Academy."
     );
   }
 
-  // 8. Website Structure, Navigation, Enquiry Forms, Map & Disclaimer
+  // 8. Website Structure, Forms & Disclaimer
   if (
     /\b(websit\w*|page\w*|\bsite\b|navigat\w*|menu|header|footer|portal|form\w*|google\s*sheet\w*|map|disclaim\w*|legal|sections?)\b/.test(
       q,
     )
   ) {
     return (
-      "Here is a quick guide to everything available on the **CRANIOMED website**:\n\n" +
-      "• **Navigation**: **Home** (`/`), **Services** (`/#services` — 8 core neurodiagnostic modalities), **Equipment Rental** (`/#additional-services` — clinical dossier for rental & training), **Craniomed Academy** (`/academy`), **About Us** (`/#about` — 5-panel *Who We Are* story), and **Contact** (`/#contact`).\n" +
-      "• **Two Enquiry Forms**: The **General Enquiry Form** (`/#contact`, with Name, Email, Message + UAE coverage map) and the **Academy Training Enquiry Form** (`/academy#academy-enquiry`, with Name, Phone, Email, Area of interest, Message).\n" +
-      "• **Neurophysiology in Context**: Explains how studies follow three pillars — **01 Record**, **02 Monitor**, **03 Evaluate**.\n" +
-      "• **Medical Notice**: All information on the site is general in nature and is not a substitute for professional medical advice, diagnosis, or treatment."
+      "Here is a brief overview of what you will find on our website:\n\n" +
+      "• **Main Sections**: **Services** (8 diagnostic modalities), **Equipment Rental** (additional services & training dossier), **About Us** (credentials, turnaround, security, and standards), and **Contact** (with our UAE coverage map).\n" +
+      "• **Craniomed Academy**: A dedicated education page covering clinical workshops, demonstrations, and technician training.\n" +
+      "• **Enquiry Forms**: A **General Enquiry Form** at the bottom of the homepage and an **Academy Training Enquiry Form** on the Academy page.\n" +
+      "• **Disclaimer**: All site content is general information only and not a substitute for medical advice."
     );
   }
 
-  // 9. Who We Are / About CRANIOMED / Approach (Record · Monitor · Evaluate)
+  // 9. About CRANIOMED / Approach (Record · Monitor · Evaluate)
   if (
     /\b(who\s+are\s+you|who\s+we\s+are|about\s*(craniomed|you|company)?|what\s+is\s+craniomed|mission|vision|approach|record\b.*monitor|philosoph\w*|wherever\s+care\s+happens)\b/.test(
       q,
     )
   ) {
     return (
-      "**About CRANIOMED — Hospital-grade neurodiagnostics. Wherever care happens.**\n\n" +
-      "CRANIOMED bridges hospital neurology standards and flexible care delivery across the **United Arab Emirates & Middle East** (Dubai, Abu Dhabi, and the Northern Emirates) — bringing studies to the **home, ICU, and operating room**.\n\n" +
-      "**Our Clinical Approach (Neurophysiology in Context)**:\n" +
-      "• **01 Record**: Capture relevant physiological brain, nerve, or sleep signals over time.\n" +
-      "• **02 Monitor**: Observe targeted neural pathways continuously during ICU stays or surgery.\n" +
-      "• **03 Evaluate**: Deliver encrypted studies to board-certified neurologists for qualified clinical interpretation."
+      "**CRANIOMED** delivers hospital-grade neurodiagnostics across the **UAE & Middle East** (Dubai, Abu Dhabi, and the Northern Emirates)—in the home, the ICU, and the operating room.\n\n" +
+      "Our clinical model follows three simple steps:\n" +
+      "• **Record** — Capture accurate neural, muscle, or sleep activity over time.\n" +
+      "• **Monitor** — Protect critical pathways continuously during ICU care or surgery.\n" +
+      "• **Evaluate** — Deliver encrypted studies to board-certified neurologists for reporting within **5 business days**."
     );
   }
 
-  // 10. Modality comparison / "difference between" questions
+  // 10. Modality Comparisons
   if (/\b(differen\w*|compar\w*|\bvs\b|versus|between|which\s+(one|eeg|test|study|sleep))\b/.test(q)) {
     if (/\bsleep|polysomnography|level\s*[234]\b/.test(q) || priorTopic === "polysomnography") {
       return (
-        "**Polysomnography (Sleep Study Level 2–4)** adapts to the clinical question:\n\n" +
-        "• **Level 2 (Full Unattended Polysomnography)**: Comprehensive multi-channel study (EEG brainwaves, eye movements, chin/leg EMG, ECG, airflow, respiratory effort, and blood oxygen) conducted comfortably at home or in a clinical suite.\n" +
-        "• **Level 3 (Home Sleep Apnea Testing)**: Focused cardiopulmonary channels (airflow, breathing effort, oxygen saturation, heart rate) primarily evaluating obstructive sleep apnea.\n" +
-        "• **Level 4 (Continuous Oximetry / Limited Screening)**: Basic 1–2 channel overnight screening such as pulse oximetry and airflow.\n\n" +
-        "Your physician determines which level fits the clinical evaluation."
+        "Here is how **Polysomnography (Sleep Study Level 2–4)** tiers compare:\n\n" +
+        "• **Level 2**: Full multi-channel sleep study (brainwaves, eye/muscle activity, heart rate, airflow, breathing effort, and oxygen levels).\n" +
+        "• **Level 3**: Focused home cardiopulmonary study primarily for sleep apnea screening.\n" +
+        "• **Level 4**: Basic overnight screening monitoring 1–2 parameters such as oxygen levels.\n\n" +
+        "Your physician selects the right level for your clinical needs."
       );
     }
     if (/\b(ncs|emg|nerve)\b/.test(q) || priorTopic === "ncs") {
       return (
-        "**NCS vs. EMG (Electrodiagnostic Testing)**:\n\n" +
-        "• **Nerve Conduction Studies (NCS)** use surface electrodes and mild, brief electrical impulses to measure how fast and strongly signals travel along peripheral nerves.\n" +
-        "• **Electromyography (EMG)** evaluates electrical activity produced by skeletal muscles to assess nerve-to-muscle communication.\n\n" +
-        "Together, they help clinicians evaluate neuropathies, nerve entrapments, and neuromuscular disorders."
+        "**NCS** and **EMG** evaluate complementary parts of the peripheral nervous system:\n\n" +
+        "• **Nerve Conduction Studies (NCS)**: Use mild surface pulses to measure how fast and clearly signals travel along nerves.\n" +
+        "• **Electromyography (EMG)**: Assesses electrical activity within muscles to evaluate nerve-to-muscle communication."
       );
     }
     if (/\b(eeg|ambulatory|home|icu|qeeg)\b/.test(q)) {
       return (
-        "Here is how CRANIOMED’s **EEG & Brain-Mapping modalities** differ:\n\n" +
-        "• **Home EEG**: Comfortable, scheduled EEG monitoring at home with on-site ABRET-certified technologist setup.\n" +
-        "• **Ambulatory EEG**: Extended multi-hour or multi-day recording while the patient goes about normal daily routines.\n" +
-        "• **ICU EEG**: Continuous bedside monitoring in hospital critical care units to detect non-convulsive seizures and monitor acute brain status.\n" +
-        "• **QSART / QEEG**: Quantitative EEG brain mapping and sudomotor autonomic reflex testing for specialized neurological & autonomic assessment."
+        "CRANIOMED offers tailored EEG options depending on the setting:\n\n" +
+        "• **Home EEG**: Comfortable scheduled monitoring at home with an on-site technologist.\n" +
+        "• **Ambulatory EEG**: Extended monitoring worn during everyday daily routines.\n" +
+        "• **ICU EEG**: Continuous critical-care monitoring in hospital intensive care units.\n" +
+        "• **QSART / QEEG**: Quantitative EEG brain mapping and autonomic sweat-response testing."
       );
     }
   }
 
-  // 11. Preparation, comfort, pain, safety, or duration questions (uses current or prior topic!)
+  // 11. Preparation, Comfort, Safety & Duration
   if (
     /\b(pain\w*|hurt\w*|uncomfort\w*|safe\w*|invasive|prep\w*|ready|wash|hair|eat|fast|how\s*long|duration|time\s*take|lasts?|what\s*happens)\b/.test(
       q,
@@ -248,46 +245,53 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
 
     if (topic === "ncs") {
       return (
-        "**What to expect for Nerve Conduction Studies (NCS)**:\n\n" +
-        "• **Comfort**: Non-surgical using surface electrodes and brief, mild electrical pulses that feel like a quick static tap—well tolerated by most patients.\n" +
-        "• **Preparation**: Avoid applying lotions, creams, or oils on your arms or legs before the test, and wear comfortable clothing that allows access to the limbs.\n" +
-        "• **Oversight & Report**: Performed by credentialed technologists with board-certified neurologist interpretation delivered within **5 business days**."
+        "**Nerve Conduction Studies (NCS)** are non-surgical and generally well tolerated:\n\n" +
+        "• **What it feels like**: Surface sensors deliver brief, mild electrical pulses similar to a quick static tap.\n" +
+        "• **Preparation**: Wear loose, comfortable clothing and avoid lotions, creams, or oils on your arms or legs beforehand."
       );
     }
     if (topic === "polysomnography") {
       return (
-        "**What to expect for Polysomnography (Sleep Study Level 2–4)**:\n\n" +
-        "• **Comfort**: Completely non-invasive surface sensors (lightweight scalp leads, nasal airflow sensor, respiratory belts, and fingertip pulse oximeter) designed to let you sleep comfortably.\n" +
-        "• **Preparation**: Follow your normal evening routine as advised by your doctor, avoid caffeine late in the day, and keep hair clean and free of heavy oils or sprays.\n" +
-        "• **Turnaround**: Scheduled within **48 hours** across the UAE, with formal physician reporting in **5 business days**."
+        "**Sleep Studies (Level 2–4)** use lightweight, painless surface sensors:\n\n" +
+        "• **What to expect**: Gentle sensors track breathing, oxygen, and sleep signals without needles.\n" +
+        "• **Preparation**: Follow your doctor’s advice, avoid late-day caffeine, and arrive with clean hair free of heavy styling products."
       );
     }
     if (topic === "tcp") {
       return (
-        "**What to expect for Transcranial Doppler (TCP)**:\n\n" +
-        "• **Comfort & Safety**: 100% non-invasive, radiation-free ultrasound using a gentle handheld acoustic probe over the temples or neck—completely painless.\n" +
-        "• **Purpose**: Assesses cerebral blood flow velocities and intracranial hemodynamics in real time."
+        "**Transcranial Doppler (TCP)** is a completely painless, radiation-free ultrasound using a gentle handheld probe to measure cerebral blood flow in real time."
       );
     }
     return (
-      "**General Preparation & Patient Comfort at CRANIOMED**:\n\n" +
-      "• **Non-Invasive Monitoring**: EEG, Home/Ambulatory EEG, Transcranial Doppler (TCP), and Sleep Studies use gentle surface sensors and are painless.\n" +
-      "• **Before an EEG Study**: Arrive with clean, dry hair free of gels, oils, or hairspray so electrodes achieve clear signal impedance; continue prescribed medications unless your physician advises otherwise.\n" +
-      "• **Hospital-Grade Standards**: ABRET-certified technologists handle setup in the home, ICU, or OR, and clinical reports are delivered in **5 business days**."
+      "Most CRANIOMED studies (EEG, Home/Ambulatory EEG, TCP, and Sleep Studies) are painless and non-invasive:\n\n" +
+      "• **EEG Preparation**: Clean, dry hair without oils, gels, or spray ensures strong signal quality.\n" +
+      "• **Medications**: Continue prescribed medications unless your physician advises otherwise."
     );
   }
 
-  // 12. VEP & BERA (evoked potentials / Academy topics)
+  // 12. VEP & BERA
   if (/\b(vep|bera|evoked\s*potential)\b/.test(q)) {
     return (
-      "**VEP & BERA** are specialized evoked potential modalities covered in **Craniomed Academy’s Neurophysiology Technician Training**:\n\n" +
-      "• **VEP (Visual Evoked Potentials)**: Measures electrical brain responses along the visual pathways from the eye to the visual cortex.\n" +
-      "• **BERA (Brainstem Evoked Response Audiometry)**: Records auditory pathway signals from the ear through the brainstem.\n\n" +
-      "Through **Craniomed Academy** (`/academy`), we offer practical technician training across **EEG, ICU EEG, NCS, VEP, BERA, and IONM**."
+      "**VEP** (Visual Evoked Potentials) and **BERA** (Brainstem Evoked Response Audiometry) are specialized evoked-potential techniques taught within **Craniomed Academy**:\n\n" +
+      "• **VEP**: Assesses visual pathway conduction from the eye to the visual cortex.\n" +
+      "• **BERA**: Measures auditory pathway signals through the brainstem.\n\n" +
+      "We cover both alongside EEG, ICU EEG, NCS, and IONM in our hands-on technician training program."
     );
   }
 
-  // 13. Equipment Rental vs Craniomed Academy / Academic Services
+  // 12b. Additional Services (Equipment Rental & Training)
+  if (/\b(additional\s*service\w*|extra\s*service\w*|other\s*service\w*|dossier)\b/.test(q)) {
+    const items = additionalServices
+      .map((s) => `• **${s.name}** — ${s.description}`)
+      .join("\n");
+    return (
+      "Alongside our diagnostic modalities, CRANIOMED offers three **Additional Services**:\n\n" +
+      `${items}\n\n` +
+      "You can explore training on our **Craniomed Academy** page, or contact **jishnubsv@gmail.com** and **+971 4 123 4567** to discuss equipment rental or workshops."
+    );
+  }
+
+  // 13. Equipment Rental vs Craniomed Academy
   if (
     /\b(acad\w*|acadam\w*|train\w*|workshop\w*|seminar\w*|educat\w*|student\w*|rent\w*|equ?ip\w*|lease|course\w*|learn\w*|teach\w*|curricul\w*)\b/.test(
       q,
@@ -300,36 +304,33 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
       );
 
     if (wantsRental && !wantsTraining) {
-      const rental = additionalServices.find((s) => s.id === "medical-equipment-rental");
       return (
-        `**${rental?.name} (${rental?.fullName})**: ${rental?.description}\n\n` +
-        "Available under **Additional Services** (`/#additional-services`), CRANIOMED supports hospitals and clinics across the UAE & Middle East with hospital-grade neurodiagnostic systems. " +
-        "Reach us via the **General Enquiry Form** (`/#contact`), **+971 4 123 4567**, or **jishnubsv@gmail.com** to check availability and arrangements."
+        "Our **Medical Equipment Rental** service provides hospitals and clinics across the UAE & Middle East with hospital-grade **EEG, IONM, and neurodiagnostic systems**.\n\n" +
+        "To check system availability or discuss clinical arrangements, please contact **jishnubsv@gmail.com**, call **+971 4 123 4567**, or use the Enquiry Form on this page."
       );
     }
 
     return (
-      "**Craniomed Academy (`/academy`) — Where Brain Science Education Begins**:\n\n" +
-      "Our educational arm advances practical neurophysiology competence across the UAE & Middle East, backed by **20+ years** of combined clinical experience:\n\n" +
-      "• **Core Training Areas**: (1) **EEG Monitoring** (10–20 placement, impedance verification, ambulatory/home/ICU EEG), (2) **EMG & Nerve Conduction Studies** (sensor positioning & stimulation accuracy), and (3) **VEP, BERA & IONM** (evoked potentials & OR monitoring).\n" +
-      "• **Teaching Format**: **Theoretical Learning & Seminars** (ABRET-aligned protocols), **Practical Demonstrations** (live equipment & waveform reviews), and **Hands-On Clinical Training**.\n" +
-      "• **Additional Hospital Support**: We also offer **Medical Equipment Rental** for EEG, IONM, and clinical neurodiagnostics (`/#additional-services`).\n\n" +
-      "Submit a training enquiry at `/academy#academy-enquiry` (selecting your area of interest) or email **jishnubsv@gmail.com**."
+      "**Craniomed Academy** delivers clinical neurophysiology education across the UAE & Middle East, led by practitioners with **20+ years** of combined experience:\n\n" +
+      "• **Core Training Areas**: EEG Monitoring (Routine, Ambulatory, Home & ICU), EMG & Nerve Conduction Studies, and VEP, BERA & IONM.\n" +
+      "• **Learning Format**: Theoretical seminars, live waveform demonstrations, and guided hands-on training.\n" +
+      "• **Hospital Support**: We also provide **Medical Equipment Rental** for EEG and IONM systems.\n\n" +
+      "Visit the **Craniomed Academy** page to submit a training enquiry, or email **jishnubsv@gmail.com**."
     );
   }
 
-  // 14. Hospital / Clinic Partnerships / Physician Referrals
+  // 14. Hospital, Clinic & Surgeon Partnerships
   if (/\b(hospital\w*|clinic\w*|partner\w*|refer\w*|outsource|b2b|contract|department|surgeons?)\b/.test(q)) {
     return (
-      "**Partnering with CRANIOMED for Hospitals, Clinics & Surgeons**:\n\n" +
-      "• **Turnkey Clinical Coverage**: On-site ABRET-certified technologists for ICU EEG, Intraoperative Neuromonitoring (IONM), Transcranial Doppler (TCP), NCS, and inpatient/outpatient studies.\n" +
-      "• **Remote Physician Oversight**: HIPAA-compliant encrypted data transmission to board-certified neurologists (reports in **5 business days**).\n" +
-      "• **Medical Equipment Rental & Staff Training**: EEG, IONM, and neurodiagnostic equipment rental plus practical staff workshops via **Craniomed Academy**.\n\n" +
-      "To discuss hospital or clinic coverage across the UAE & Middle East, email **jishnubsv@gmail.com** or call **+971 4 123 4567**."
+      "CRANIOMED partners with hospitals, clinics, and surgical teams across the UAE & Middle East to deliver:\n\n" +
+      "• **On-Site Clinical Staffing**: ABRET-certified technologists for ICU EEG, IONM surgical protection, TCP, and NCS.\n" +
+      "• **Remote Neurology Oversight**: HIPAA-compliant telemetry with formal physician reports in **5 business days**.\n" +
+      "• **Equipment & Education**: Neurodiagnostic system rental and practical staff workshops via Craniomed Academy.\n\n" +
+      "To discuss institutional coverage, please reach **jishnubsv@gmail.com** or **+971 4 123 4567**."
     );
   }
 
-  // 15. Specific core clinical service matches
+  // 15. Core Clinical Services
   const matchedIds = detectTopicIds(q);
   const matchedCore = services.filter((s) => matchedIds.includes(s.id));
   if (matchedCore.length > 0 && !/\b(all|list|what services|every service)\b/.test(q)) {
@@ -338,96 +339,101 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
       .join("\n");
     const extraMonitoringNote =
       /\bneurophys\w*\s*monitor\w*\b/.test(q) && !/\bintra/i.test(q)
-        ? "\n\n*(Note: CRANIOMED also provides continuous **ICU EEG** monitoring in critical care and **Home / Ambulatory EEG** brain monitoring outside the hospital.)*"
+        ? "\n\n*(In addition to surgical IONM, CRANIOMED provides continuous **ICU EEG** and **Home / Ambulatory EEG** monitoring.)*"
         : "";
     return (
       `${details}${extraMonitoringNote}\n\n` +
-      "Delivered across the UAE & Middle East by ABRET-certified technologists with remote board-certified neurologist oversight, **48-hour** scheduling, and **5-business-day** reporting. Ask me about preparation, comparisons, or contact **jishnubsv@gmail.com**."
+      "Studies are performed across the UAE & Middle East by ABRET-certified technologists with remote board-certified neurologist oversight, **48-hour** scheduling, and **5-business-day** reporting."
     );
   }
 
-  // 16. Broad EEG overview
+  // 16. Broad EEG Overview
   if (/\beeg\b/.test(q) && !/\b(all|list|what services)\b/.test(q)) {
     return (
-      "CRANIOMED offers four specialized EEG & brain-mapping modalities:\n\n" +
-      "• **Ambulatory EEG**: Extended studies while patients continue daily activities.\n" +
-      "• **Home EEG**: Comfortable home-based monitoring with on-site technologist setup.\n" +
-      "• **ICU EEG**: Continuous critical-care hospital monitoring.\n" +
-      "• **QSART / QEEG**: Quantitative EEG brain mapping and autonomic assessment.\n\n" +
-      "Scheduling takes place within **48 hours** and board-certified neurologist reports are delivered in **5 business days**. Want to compare them or ask about preparation?"
+      "CRANIOMED offers four specialized EEG services tailored to patient needs:\n\n" +
+      "• **Ambulatory EEG** — Extended monitoring during normal daily routines.\n" +
+      "• **Home EEG** — Comfortable in-home setup by an on-site technologist.\n" +
+      "• **ICU EEG** — Continuous critical-care brain monitoring.\n" +
+      "• **QSART / QEEG** — Quantitative brain mapping and autonomic assessment.\n\n" +
+      "All studies schedule within **48 hours**, with neurologist reports in **5 business days**."
     );
   }
 
-  // 17. Pricing / Cost / Insurance
+  // 17. Pricing & Insurance
   if (/\b(pric\w*|cost\w*|fee\w*|rate\w*|how much|quot\w*|charg\w*|insur\w*|pay\w*)\b/.test(q)) {
     return (
-      "Study pricing and insurance arrangements vary based on the specific modality (e.g., Home EEG vs. IONM vs. Sleep Study Level 2–4), location (home, ICU, or OR), and clinical scope.\n\n" +
-      "For an exact quote or hospital coordination details, submit a general enquiry on this page (`/#contact`), call **+971 4 123 4567**, or email **jishnubsv@gmail.com**."
+      "Pricing and insurance arrangements depend on the exact test, duration, and care setting (home, ICU, or operating room).\n\n" +
+      "For an accurate quotation or coverage guidance, please contact our coordination desk at **jishnubsv@gmail.com**, **+971 4 123 4567**, or via the Enquiry Form on this page."
     );
   }
 
-  // 18. Booking / Scheduling / How it works / Turnaround
+  // 18. Scheduling & Turnaround
   if (
     /\b(book\w*|sched\w*|appoint\w*|turnaround|how fast|when|days|hours|48|report\w*|process\w*|how does it work|how it works|step\w*)\b/.test(
       q,
     )
   ) {
     return (
-      "Here is how CRANIOMED arranges and completes a study:\n\n" +
-      "1. **Scheduling (Within 48 Hours)**: Reach out via the Enquiry Form, **+971 4 123 4567**, or **jishnubsv@gmail.com**.\n" +
-      "2. **On-Site Clinical Setup**: An ABRET-certified technologist arrives at the home, ICU, or operating room with hospital-grade equipment.\n" +
-      "3. **Physician Review & Report (5 Business Days)**: Encrypted, HIPAA-compliant data is reviewed by board-certified neurologists with formal reports delivered within **5 business days**."
+      "Arranging a study with CRANIOMED is straightforward:\n\n" +
+      "1. **Scheduling (Within 48 Hours)** — Reach out via the Enquiry Form, **+971 4 123 4567**, or **jishnubsv@gmail.com**.\n" +
+      "2. **On-Site Setup** — An ABRET-certified technologist completes setup in the home, ICU, or operating room.\n" +
+      "3. **Physician Report (5 Business Days)** — A board-certified neurologist reviews the encrypted recording and issues a formal report."
     );
   }
 
-  // 19. Location / Contact / UAE Coverage
+  // 19. Contact & Location
   if (
     /\b(where|locat\w*|address|uae|dubai|abu dhabi|sharjah|emirat\w*|middle east|contact|email|phone|call|reach)\b/.test(
       q,
     )
   ) {
     return (
-      "CRANIOMED serves patients, physicians, and hospitals across the **United Arab Emirates & Middle East** (Dubai, Abu Dhabi, and the Northern Emirates) — in the home, the ICU, and the operating room.\n\n" +
-      "• **Direct Email**: jishnubsv@gmail.com\n" +
-      "• **Phone / Coordination Desk**: +971 4 123 4567\n" +
-      "• **Online Enquiry Forms**: General Enquiries (`/#contact`) or Training Enquiries at **Craniomed Academy** (`/academy#academy-enquiry`)."
+      "CRANIOMED serves patients, physicians, and hospitals across the **UAE & Middle East** (including Dubai, Abu Dhabi, and the Northern Emirates):\n\n" +
+      "• **Email**: jishnubsv@gmail.com\n" +
+      "• **Phone**: +971 4 123 4567\n" +
+      "• **Online**: Use the General Enquiry Form on the homepage or the Training Enquiry Form on Craniomed Academy."
     );
   }
 
-  // 20. Explicit request for full service list
+  // 20. Full Service List
   if (/\b(service\w*|offer\w*|provid\w*|do you do|list|what all|everything)\b/.test(q)) {
     const allServices = services.map((s) => `• **${s.name}** — ${s.fullName}`).join("\n");
     return (
-      "CRANIOMED provides eight confirmed hospital-grade neurodiagnostic services across the UAE & Middle East:\n\n" +
+      "CRANIOMED provides eight core neurodiagnostic services across the UAE & Middle East:\n\n" +
       `${allServices}\n\n` +
-      "Plus **Medical Equipment Rental**, **Educational Training**, and **Neurophysiology Technician Training** through **Craniomed Academy** (`/academy`). Ask me to explain or compare any specific service!"
+      "We also offer **Medical Equipment Rental**, **Educational Training**, and **Technician Training** through **Craniomed Academy**. Ask me about any specific test or additional service!"
     );
   }
 
-  // 21. Multi-turn short continuation using prior topic
+  // 21. Multi-turn continuation
   if (priorTopic && /^(yes|more|tell me more|details|explain|go on|elaborate)[!.,?\s]*$/i.test(q)) {
     const priorService = services.find((s) => s.id === priorTopic);
     if (priorService) {
       return (
-        `More about **${priorService.name}** (${priorService.fullName}): ${priorService.description}\n\n` +
-        "Our ABRET-certified technologists conduct setup within **48 hours** and board-certified neurologist reports are finalized in **5 business days**. Would you like to know about patient preparation or how to schedule?"
+        `**${priorService.name}** (*${priorService.fullName}*): ${priorService.description}\n\n` +
+        "Studies are scheduled within **48 hours** and reported by board-certified neurologists in **5 business days**. Would you like preparation guidance or booking details?"
+      );
+    }
+    if (priorTopic === "additional") {
+      return (
+        "Our Additional Services cover **Medical Equipment Rental** for hospitals and clinics, **Educational Training** workshops, and hands-on **Neurophysiology Technician Training** through Craniomed Academy. Which of those would you like to explore?"
       );
     }
     if (priorTopic === "academy") {
       return (
-        "At **Craniomed Academy** (`/academy`), learners progress through **Theoretical Learning & Seminars**, **Practical Demonstrations**, and **Hands-On Clinical Training** across **EEG Monitoring**, **EMG/NCS**, and **VEP, BERA & IONM**. You can submit a training enquiry directly at `/academy#academy-enquiry`."
+        "**Craniomed Academy** covers **EEG Monitoring**, **EMG/NCS**, and **VEP, BERA & IONM** through seminars, live demonstrations, and hands-on workshops. You can reach our coordinator directly via the Academy page or **jishnubsv@gmail.com**."
       );
     }
     if (priorTopic === "rental") {
       return (
-        "Our **Medical Equipment Rental** (`/#additional-services`) supplies EEG, IONM, and neurodiagnostic equipment to hospitals and clinics across the UAE & Middle East. Email **jishnubsv@gmail.com** or call **+971 4 123 4567** for availability."
+        "Our **Medical Equipment Rental** supports hospital and clinic neurodiagnostic programs with EEG and IONM systems. Reach **jishnubsv@gmail.com** or **+971 4 123 4567** to discuss availability."
       );
     }
   }
 
   return (
-    `I can answer questions about everything across the CRANIOMED website — including our **8 neurodiagnostic tests**, **patient preparation & modality comparisons**, **team experience & ABRET credentials**, **HIPAA data security**, **honest scope & limitations**, **Craniomed Academy** (\`/academy\`), **Equipment Rental**, and **UAE scheduling/contact** — though I don’t have specific details on "${lastUser.slice(0, 75).trim()}" outside those areas.\n\n` +
-    "Try asking *“What security do you provide?”*, *“Compare Home EEG vs. Ambulatory EEG”*, *“Tell me about Craniomed Academy”*, or reach our team at **jishnubsv@gmail.com** / **+971 4 123 4567**."
+    `I can answer questions across all areas of CRANIOMED—including our neurodiagnostic tests, preparation guidance, equipment rental, Craniomed Academy, team credentials, data security, and UAE scheduling—though I don’t have specific information on "${lastUser.slice(0, 75).trim()}".\n\n` +
+    "You can ask a question about any service or section, or contact our team directly at **jishnubsv@gmail.com** or **+971 4 123 4567**."
   );
 }
 
