@@ -613,12 +613,93 @@
 
 .services-section {
   background: var(--background);
+  overflow-x: clip;
+}
+
+.services-orbital-stage {
+  position: relative;
+}
+
+.services-orbital-cue {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  color: var(--brand-navy);
+  pointer-events: none;
+}
+
+.services-orbital-ring {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+
+.services-orbital-cue-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted-foreground);
+}
+
+.services-orbital-grid {
+  position: relative;
+}
+
+.service-orbital-card {
+  min-width: 0;
+  will-change: transform, opacity;
+}
+
+@media (max-width: 639px) {
+  .services-orbital-cue {
+    display: none;
+  }
 }
 
 .service-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 26px;
+}
+
+.additional-services-block {
+  margin-top: 72px;
+  padding-top: 56px;
+  border-top: 1px solid var(--border);
+}
+
+.additional-services-header {
+  max-width: 680px;
+  margin-bottom: 34px;
+}
+
+.additional-services-header h3 {
+  margin: 0 0 10px;
+  color: var(--brand-navy-deep);
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.8vw, 36px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.additional-services-header p:last-child {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.additional-service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+
+@media (max-width: 1023px) {
+  .additional-service-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
 }
 
 .service-reveal {

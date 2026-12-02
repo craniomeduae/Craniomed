@@ -1,7 +1,12 @@
 import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
+import {
+  ServiceCardArticle,
+  ServicesOrbitalGrid,
+  type ServiceCardItem,
+} from "@/components/craniomed/services-orbital-grid";
 import { WhoWeAreHorizontal } from "@/components/craniomed/who-we-are-horizontal";
 import { Button } from "@/components/ui/button";
-import { services } from "@/lib/craniomed-content";
+import { additionalServices, services } from "@/lib/craniomed-content";
 import logoMark from "@/assets/craniomed-symbol.png";
 import logoWordmark from "@/assets/craniomed-wordmark.png";
 import heroBrain from "@/assets/neural-signal-hero.jpg";
@@ -88,6 +93,22 @@ function Reveal({
     >
       {children}
     </div>
+  );
+}
+
+function ServiceCard({
+  service,
+  index,
+  metaLabel = "SERVICE",
+}: {
+  service: ServiceCardItem;
+  index: number;
+  metaLabel?: string;
+}) {
+  return (
+    <Reveal className="service-reveal" delay={index * 70} key={service.id}>
+      <ServiceCardArticle service={service} metaLabel={metaLabel} />
+    </Reveal>
   );
 }
 
@@ -507,6 +528,9 @@ export function Index() {
           </div>
           <div className="hero-badges">
             <span className="hero-badge">
+              <Sparkles aria-hidden="true" /> 20+ Years Clinical & Tech Experience
+            </span>
+            <span className="hero-badge">
               <ShieldCheck aria-hidden="true" /> ABRET-Certified Team
             </span>
             <span className="hero-badge">
@@ -547,39 +571,32 @@ export function Index() {
               titleId="services-title"
             />
           </Reveal>
-          <div className="service-grid">
-            {services.map((service, index) => (
-              <Reveal className="service-reveal" delay={index * 70} key={service.id}>
-                <article className="service-item">
-                  <div className="service-card-media">
-                    <img
-                      src={service.image}
-                      alt={service.name}
-                      className="service-card-img"
-                      loading="lazy"
-                    />
-                    <div className="service-card-gradient" />
-                    <div className="service-card-badge">
-                      <span className="service-card-dot" />
-                      <span>{service.badge}</span>
-                    </div>
-                    <span className="service-card-num">{service.number}</span>
-                  </div>
-                  <div className="service-body">
-                    <div className="service-meta">
-                      <span>SERVICE {service.number}</span>
-                      <span className="service-meta-line" />
-                    </div>
-                    <h3>{service.name}</h3>
-                    <p className="service-fullname">{service.fullName}</p>
-                    <p className="service-description">{service.description}</p>
-                    <a className="service-link" href="#contact">
-                      Ask about this service <ArrowRight aria-hidden="true" />
-                    </a>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+          <ServicesOrbitalGrid services={services} />
+
+          <div className="additional-services-block">
+            <Reveal>
+              <div className="additional-services-header">
+                <p className="section-eyebrow">
+                  <span />
+                  ADDITIONAL SERVICES
+                </p>
+                <h3>Equipment rental & clinical training.</h3>
+                <p>
+                  Supporting hospital neurodiagnostic programs and clinical teams with equipment
+                  rentals, professional workshops, and hands-on technologist training.
+                </p>
+              </div>
+            </Reveal>
+            <div className="additional-service-grid">
+              {additionalServices.map((service, index) => (
+                <ServiceCard
+                  key={service.id}
+                  service={service}
+                  index={index}
+                  metaLabel="ADDITIONAL SERVICE"
+                />
+              ))}
+            </div>
           </div>
         </div>
       </section>
