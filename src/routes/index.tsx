@@ -3,6 +3,7 @@ import { ServicesOrbitalGrid } from "@/components/craniomed/services-orbital-gri
 import { WhoWeAreHorizontal } from "@/components/craniomed/who-we-are-horizontal";
 import { Button } from "@/components/ui/button";
 import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook";
+import GlyphPortal from "@/components/ui/glyph-portal";
 import { additionalServices, services } from "@/lib/craniomed-content";
 import logoMark from "@/assets/craniomed-symbol.png";
 import logoWordmark from "@/assets/craniomed-wordmark.png";
@@ -859,49 +860,72 @@ export function Index() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="footer-main section-container">
-          <div className="footer-brand">
-            <BrandLogo compact />
-            <p>
-              EEG, intraoperative neuromonitoring,
-              <br />
-              and polysomnography.
+      <GlyphPortal
+        word="CRANIOMED"
+        scrollLength={1.8}
+        interactive={true}
+        enterLabel="Enter footer"
+        className="gp-footer-portal"
+        front={
+          <div className="gp-footer-front section-container">
+            <div className="gp-footer-front-top">
+              <span className="section-eyebrow">
+                <span /> CRANIOMED · UAE &amp; MIDDLE EAST
+              </span>
+              <span className="gp-footer-services-line">
+                EEG · INTRAOPERATIVE NEUROMONITORING · POLYSOMNOGRAPHY
+              </span>
+            </div>
+            <p className="gp-footer-front-sub">
+              EEG, intraoperative neuromonitoring, and polysomnography.
             </p>
           </div>
-          <div className="footer-links">
-            <span>EXPLORE</span>
-            <a href="#services">Services</a>
-            <a href="#approach">Approach</a>
-            <a href="#about">Who We Are</a>
-            <a href="#assistant">Information assistant</a>
+        }
+      >
+        <footer className="site-footer">
+          <div className="footer-main section-container">
+            <div className="footer-brand">
+              <BrandLogo compact />
+              <p>
+                EEG, intraoperative neuromonitoring,
+                <br />
+                and polysomnography.
+              </p>
+            </div>
+            <div className="footer-links">
+              <span>EXPLORE</span>
+              <a href="#services">Services</a>
+              <a href="#approach">Approach</a>
+              <a href="#about">Who We Are</a>
+              <a href="#assistant">Information assistant</a>
+            </div>
+            <div className="footer-links">
+              <span>ENQUIRIES</span>
+              <a href="#contact">
+                General enquiry <ArrowUpRight aria-hidden="true" />
+              </a>
+              <a className="footer-contact-link" href="mailto:jishnubsv@gmail.com">
+                jishnubsv@gmail.com
+              </a>
+              <span className="footer-note">UAE & Middle East Coverage</span>
+            </div>
+            <div className="footer-legal">
+              <span>MEDICAL INFORMATION</span>
+              <p>
+                Content is general in nature and is not a substitute for professional medical advice,
+                diagnosis, or treatment.
+              </p>
+            </div>
           </div>
-          <div className="footer-links">
-            <span>ENQUIRIES</span>
-            <a href="#contact">
-              General enquiry <ArrowUpRight aria-hidden="true" />
+          <div className="footer-bottom section-container">
+            <span>© {new Date().getFullYear()} CRANIOMED</span>
+            <span>EEG · INTRAOPERATIVE NEUROMONITORING · POLYSOMNOGRAPHY</span>
+            <a href="#top">
+              BACK TO TOP <Plus aria-hidden="true" />
             </a>
-            <a className="footer-contact-link" href="mailto:jishnubsv@gmail.com">
-              jishnubsv@gmail.com
-            </a>
-            <span className="footer-note">UAE & Middle East Coverage</span>
           </div>
-          <div className="footer-legal">
-            <span>MEDICAL INFORMATION</span>
-            <p>
-              Content is general in nature and is not a substitute for professional medical advice,
-              diagnosis, or treatment.
-            </p>
-          </div>
-        </div>
-        <div className="footer-bottom section-container">
-          <span>© {new Date().getFullYear()} CRANIOMED</span>
-          <span>EEG · INTRAOPERATIVE NEUROMONITORING · POLYSOMNOGRAPHY</span>
-          <a href="#top">
-            BACK TO TOP <Plus aria-hidden="true" />
-          </a>
-        </div>
-      </footer>
+        </footer>
+      </GlyphPortal>
     </main>
   );
 }
