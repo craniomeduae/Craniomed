@@ -60,7 +60,7 @@ export const services = [
     name: "TCD",
     fullName: "Transcranial Doppler Monitoring",
     description:
-      "Non-invasive transcranial Doppler ultrasound assessing cerebral blood flow velocities and intracranial hemodynamics.",
+      "Non-invasive ultrasound monitoring that measures blood-flow velocities and assesses cerebral blood-flow dynamics within the major intracranial arteries.",
     visual: "doppler",
     image: "/services/tcp.jpg",
     badge: "Doppler Ultrasound",
@@ -139,7 +139,7 @@ Confirmed Clinical Services (8 Core Modalities):
 - ICU EEG: continuous critical care monitoring for non-convulsive seizure detection and acute cerebral evaluation.
 - Intraoperative Neuromonitoring (IONM): real-time monitoring during complex surgeries to protect motor, sensory, and cranial neural pathways.
 - QSART / Quantitative EEG: quantitative sudomotor axon reflex testing (QSART) and quantitative EEG brain mapping to assess autonomic and neurological function.
-- Transcranial Doppler (TCD): non-invasive ultrasound assessing cerebral blood flow velocities and intracranial hemodynamics.
+- Transcranial Doppler (TCD): non-invasive ultrasound monitoring that measures blood-flow velocities and assesses cerebral blood-flow dynamics within the major intracranial arteries.
 - Nerve Conduction Studies (NCS): comprehensive electrodiagnostic testing evaluating peripheral nerve function, neuropathies, and neuromuscular disorders.
 - Polysomnography (Sleep Study Level 2–4): multi-parameter sleep studies recording brain activity, respiration, and oxygenation in clinical or home settings.
 
