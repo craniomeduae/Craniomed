@@ -39,8 +39,8 @@ function detectTopicIds(text: string): ServiceId[] {
   if (/\bqsart\b|\bqeeg\b|sudomotor|brain\s*map\w*|autonomic|quantitativ\w*/.test(q)) {
     matched.push("qsart");
   }
-  if (/\btcp\b|\btcd\b|dopl?\w*er|trans\s*cranial|hemodynamic|blood\s*flow/.test(q)) {
-    matched.push("tcp");
+  if (/\btcd\b|\btcp\b|dopl?\w*er|trans\s*cranial|hemodynamic|blood\s*flow/.test(q)) {
+    matched.push("tcd");
   }
   if (/\bncs\b|\bemg\b|nerve\s*cond\w*|electrodiag\w*|neuropath\w*/.test(q)) {
     matched.push("ncs");
@@ -257,13 +257,13 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
         "• **Preparation**: Follow your doctor’s advice, avoid late-day caffeine, and arrive with clean hair free of heavy styling products."
       );
     }
-    if (topic === "tcp") {
+    if (topic === "tcd") {
       return (
-        "**Transcranial Doppler (TCP)** is a completely painless, radiation-free ultrasound using a gentle handheld probe to measure cerebral blood flow in real time."
+        "**Transcranial Doppler (TCD)** is a completely painless, radiation-free ultrasound using a gentle handheld probe to measure cerebral blood flow in real time."
       );
     }
     return (
-      "Most CRANIOMED studies (EEG, Home/Ambulatory EEG, TCP, and Sleep Studies) are painless and non-invasive:\n\n" +
+      "Most CRANIOMED studies (EEG, Home/Ambulatory EEG, TCD, and Sleep Studies) are painless and non-invasive:\n\n" +
       "• **EEG Preparation**: Clean, dry hair without oils, gels, or spray ensures strong signal quality.\n" +
       "• **Medications**: Continue prescribed medications unless your physician advises otherwise."
     );
@@ -323,7 +323,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
   if (/\b(hospital\w*|clinic\w*|partner\w*|refer\w*|outsource|b2b|contract|department|surgeons?)\b/.test(q)) {
     return (
       "CRANIOMED partners with hospitals, clinics, and surgical teams across the UAE & Middle East to deliver:\n\n" +
-      "• **On-Site Clinical Staffing**: ABRET-certified technologists for ICU EEG, IONM surgical protection, TCP, and NCS.\n" +
+      "• **On-Site Clinical Staffing**: ABRET-certified technologists for ICU EEG, IONM surgical protection, TCD, and NCS.\n" +
       "• **Remote Neurology Oversight**: HIPAA-compliant telemetry with formal physician reports in **5 business days**.\n" +
       "• **Equipment & Education**: Neurodiagnostic system rental and practical staff workshops via Craniomed Academy.\n\n" +
       "To discuss institutional coverage, please reach **info@craniomed.me** or **+971 4 123 4567**."

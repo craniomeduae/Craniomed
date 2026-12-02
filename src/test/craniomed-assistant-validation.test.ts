@@ -18,7 +18,7 @@ describe("CRANIOMED assistant request limits", () => {
       "ICU EEG",
       "IONM",
       "QSART / QEEG",
-      "TCP",
+      "TCD",
       "Nerve Conduction Studies (NCS)",
       "Polysomnography (Sleep Study Level 2–4)",
     ]);
