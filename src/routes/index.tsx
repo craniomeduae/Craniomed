@@ -1,12 +1,11 @@
 import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
 import { ServicesOrbitalGrid } from "@/components/craniomed/services-orbital-grid";
+import { BrandLogo, SiteHeader } from "@/components/craniomed/site-header";
 import { WhoWeAreHorizontal } from "@/components/craniomed/who-we-are-horizontal";
 import { Button } from "@/components/ui/button";
 import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook";
 import GlyphPortal from "@/components/ui/glyph-portal";
 import { additionalServices, services } from "@/lib/craniomed-content";
-import logoMark from "@/assets/craniomed-symbol.png";
-import logoWordmark from "@/assets/craniomed-wordmark.png";
 import heroBrain from "@/assets/neural-signal-hero.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -19,14 +18,12 @@ import {
   Loader2,
   Mail,
   MapPin,
-  Menu,
   Moon,
   Phone,
   Plus,
   Radio,
   ShieldCheck,
   Sparkles,
-  X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
@@ -144,25 +141,6 @@ function SectionHeading({
         </span>
       )}
     </div>
-  );
-}
-
-function BrandLogo({ compact = false }: { compact?: boolean }) {
-  return (
-    <a
-      className={`brand-lockup ${compact ? "brand-lockup-compact" : ""}`}
-      href="#top"
-      aria-label="CRANIOMED home"
-    >
-      <img alt="" className="brand-symbol" height={52} src={logoMark} width={52} />
-      <img
-        alt="CRANIOMED"
-        className="brand-wordmark"
-        height={32}
-        src={logoWordmark}
-        width={205}
-      />
-    </a>
   );
 }
 
@@ -287,7 +265,6 @@ function getGoogleScriptUrl() {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Index() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -435,53 +412,9 @@ export function Index() {
     }
   }
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
-
   return (
     <main id="top" className="site-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <BrandLogo />
-          <nav
-            aria-label="Main navigation"
-            className={`desktop-nav ${menuOpen ? "desktop-nav-open" : ""}`}
-          >
-            <a href="#services" onClick={closeMenu}>
-              Services
-            </a>
-            <a href="#approach" onClick={closeMenu}>
-              Approach
-            </a>
-            <a href="#about" onClick={closeMenu}>
-              Who We Are
-            </a>
-            <a href="#assistant" onClick={closeMenu}>
-              Information assistant
-            </a>
-            <a href="#contact" onClick={closeMenu}>
-              Enquiries
-            </a>
-          </nav>
-          <div className="header-actions">
-            <a className="header-contact" href="#contact">
-              Contact <ArrowUpRight aria-hidden="true" />
-            </a>
-            <Button
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="mobile-menu-button"
-              onClick={() => setMenuOpen(!menuOpen)}
-              size="icon"
-              type="button"
-              variant="outline"
-            >
-              {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader activeNav="home" contactHref="#contact" />
 
       <section className="hero-section" aria-labelledby="hero-title">
         <div className="hero-art" aria-hidden="true">
@@ -563,7 +496,7 @@ export function Index() {
           </Reveal>
           <ServicesOrbitalGrid services={services} />
 
-          <div className="additional-services-block">
+          <div className="additional-services-block" id="additional-services">
             <Reveal>
               <div className="additional-services-top">
                 <div className="additional-services-header">
@@ -918,10 +851,11 @@ export function Index() {
             </div>
             <div className="footer-links">
               <span>EXPLORE</span>
+              <a href="/">Home</a>
               <a href="#services">Services</a>
-              <a href="#approach">Approach</a>
-              <a href="#about">Who We Are</a>
-              <a href="#assistant">Information assistant</a>
+              <a href="#additional-services">Equipment Rental</a>
+              <a href="/academy">Craniomed Academy</a>
+              <a href="#about">About Us</a>
             </div>
             <div className="footer-links">
               <span>ENQUIRIES</span>
