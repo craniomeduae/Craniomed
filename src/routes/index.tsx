@@ -1,9 +1,16 @@
 import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
+import { ServicesOrbitalGrid } from "@/components/craniomed/services-orbital-grid";
+import { BrandLogo, SiteHeader } from "@/components/craniomed/site-header";
 import { WhoWeAreHorizontal } from "@/components/craniomed/who-we-are-horizontal";
 import { Button } from "@/components/ui/button";
-import { services } from "@/lib/craniomed-content";
-import logoMark from "@/assets/craniomed-symbol.png";
-import logoWordmark from "@/assets/craniomed-wordmark.png";
+import { FrostedFolderLookbook, type FolderSheet } from "@/components/ui/frosted-folder-lookbook";
+import GlyphPortal from "@/components/ui/glyph-portal";
+import { additionalServices, services } from "@/lib/craniomed-content";
+import {
+  ENQUIRY_EMAIL_REGEX,
+  getGoogleScriptUrl,
+  submitGoogleSheetEnquiry,
+} from "@/lib/enquiry-submit";
 import heroBrain from "@/assets/neural-signal-hero.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -16,14 +23,12 @@ import {
   Loader2,
   Mail,
   MapPin,
-  Menu,
   Moon,
   Phone,
   Plus,
   Radio,
   ShieldCheck,
   Sparkles,
-  X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
@@ -91,20 +96,30 @@ function Reveal({
   );
 }
 
+const additionalServiceSheets: FolderSheet[] = additionalServices.map((service) => ({
+  image: service.image,
+  alt: service.name,
+  code: `Service ${service.number}`,
+  title: service.name,
+  detail: service.description,
+}));
+
 function SectionHeading({
-  index,
   eyebrow,
   title,
   description,
   light = false,
   titleId,
+  actionHref,
+  actionLabel,
 }: {
-  index: string;
   eyebrow: string;
   title: string;
   description: string;
   light?: boolean;
   titleId?: string;
+  actionHref?: string;
+  actionLabel?: string;
 }) {
   return (
     <div className={`section-heading ${light ? "section-heading-light" : ""}`}>
@@ -116,29 +131,21 @@ function SectionHeading({
         <h2 id={titleId}>{title}</h2>
         <p className="section-intro">{description}</p>
       </div>
-      <span className="section-index" aria-hidden="true">
-        {index}
-      </span>
+      {actionHref ? (
+        <a className="section-action-cue" href={actionHref}>
+          <span>{actionLabel ?? "Explore"}</span>
+          <span className="section-action-arrow" aria-hidden="true">
+            <ArrowUpRight />
+          </span>
+        </a>
+      ) : (
+        <span className="section-action-cue is-static" aria-hidden="true">
+          <span className="section-action-arrow">
+            <ArrowRight />
+          </span>
+        </span>
+      )}
     </div>
-  );
-}
-
-function BrandLogo({ compact = false }: { compact?: boolean }) {
-  return (
-    <a
-      className={`brand-lockup ${compact ? "brand-lockup-compact" : ""}`}
-      href="#top"
-      aria-label="CRANIOMED home"
-    >
-      <img alt="" className="brand-symbol" height={52} src={logoMark} width={52} />
-      <img
-        alt="CRANIOMED"
-        className="brand-wordmark"
-        height={32}
-        src={logoWordmark}
-        width={205}
-      />
-    </a>
   );
 }
 
@@ -252,18 +259,7 @@ function ServiceIllustration({ type }: { type: (typeof services)[number]["visual
   );
 }
 
-function getGoogleScriptUrl() {
-  return (
-    (import.meta.env["NEXT_PUBLIC_GOOGLE_SCRIPT_URL"] as string | undefined) ||
-    (typeof process !== "undefined" ? process.env?.["NEXT_PUBLIC_GOOGLE_SCRIPT_URL"] : undefined) ||
-    ""
-  );
-}
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function Index() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -304,7 +300,7 @@ export function Index() {
 
     if (!formData.email.trim()) {
       nextErrors.email = "Email address is required.";
-    } else if (!EMAIL_REGEX.test(formData.email.trim())) {
+    } else if (!ENQUIRY_EMAIL_REGEX.test(formData.email.trim())) {
       nextErrors.email = "Please enter a valid email address.";
     }
 
@@ -343,57 +339,23 @@ export function Index() {
     setSubmitStatus("idle");
     setFormMessage("");
 
-    const now = new Date();
-    const payload = {
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      message: formData.message.trim(),
-      date: now.toISOString(),
-      // Column title variations to ensure compatibility with sheet headers
-      Name: formData.name.trim(),
-      Email: formData.email.trim(),
-      Message: formData.message.trim(),
-      Date: now.toISOString(),
-    };
-
     try {
-      const response = await fetch(scriptUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8",
-        },
-        body: JSON.stringify(payload),
+      const { confirmed, errorDetail, networkError } = await submitGoogleSheetEnquiry(scriptUrl, {
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
       });
-
-      let confirmed = false;
-      let errorDetail = "";
-
-      if (response.ok) {
-        try {
-          const text = await response.text();
-          const data = JSON.parse(text);
-          if (
-            data &&
-            (data.success === true || data.result === "success" || data.status === "success")
-          ) {
-            confirmed = true;
-          } else if (data && data.error) {
-            errorDetail = String(data.error);
-          } else if (data && data.success === false) {
-            errorDetail = "The service could not save the enquiry.";
-          } else {
-            confirmed = true;
-          }
-        } catch {
-          confirmed = response.status === 200;
-        }
-      }
 
       if (confirmed) {
         setSubmitStatus("success");
         setFormMessage("Thank you. Your enquiry has been received and saved.");
         setFormData({ name: "", email: "", message: "" });
         setFormErrors({});
+      } else if (networkError) {
+        setSubmitStatus("error");
+        setFormMessage(
+          "Unable to send your enquiry right now. Please check your network connection and try again.",
+        );
       } else {
         setSubmitStatus("error");
         setFormMessage(
@@ -401,63 +363,14 @@ export function Index() {
             "Unable to send your enquiry right now. Please try again or contact us directly.",
         );
       }
-    } catch {
-      setSubmitStatus("error");
-      setFormMessage(
-        "Unable to send your enquiry right now. Please check your network connection and try again.",
-      );
     } finally {
       setIsSubmitting(false);
     }
   }
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
-
   return (
     <main id="top" className="site-shell">
-      <header className="site-header">
-        <div className="header-inner">
-          <BrandLogo />
-          <nav
-            aria-label="Main navigation"
-            className={`desktop-nav ${menuOpen ? "desktop-nav-open" : ""}`}
-          >
-            <a href="#services" onClick={closeMenu}>
-              Services
-            </a>
-            <a href="#approach" onClick={closeMenu}>
-              Approach
-            </a>
-            <a href="#about" onClick={closeMenu}>
-              Who We Are
-            </a>
-            <a href="#assistant" onClick={closeMenu}>
-              Information assistant
-            </a>
-            <a href="#contact" onClick={closeMenu}>
-              Enquiries
-            </a>
-          </nav>
-          <div className="header-actions">
-            <a className="header-contact" href="#contact">
-              Contact <ArrowUpRight aria-hidden="true" />
-            </a>
-            <Button
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="mobile-menu-button"
-              onClick={() => setMenuOpen(!menuOpen)}
-              size="icon"
-              type="button"
-              variant="outline"
-            >
-              {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader activeNav="home" contactHref="#contact" />
 
       <section className="hero-section" aria-labelledby="hero-title">
         <div className="hero-art" aria-hidden="true">
@@ -474,13 +387,13 @@ export function Index() {
             <span className="hero-kicker-rule" />
           </p>
           <h1 id="hero-title">
-            EEG. Monitoring.
+            EEG, Intraoperative Neurophysiological Monitoring
             <br />
-            <span>Sleep studies.</span>
+            <span>and Sleep Studies.</span>
           </h1>
           <p className="hero-copy">
-            Explore CRANIOMED’s neurophysiology services, from brain-wave recording to monitoring
-            during surgery and sleep studies.
+            Explore CRANIOMED’s neurophysiology services, from EEG and intraoperative
+            neurophysiological monitoring to sleep studies.
           </p>
           <div className="hero-actions">
             <Button asChild className="hero-primary-button" size="lg" variant="signal">
@@ -493,6 +406,9 @@ export function Index() {
             </a>
           </div>
           <div className="hero-badges">
+            <span className="hero-badge">
+              <Sparkles aria-hidden="true" /> 20+ Years Clinical & Tech Experience
+            </span>
             <span className="hero-badge">
               <ShieldCheck aria-hidden="true" /> ABRET-Certified Team
             </span>
@@ -514,7 +430,7 @@ export function Index() {
         </a>
         <div className="hero-side-index" aria-hidden="true">
           <span>CRANIOMED</span>
-          <span>01 / 04</span>
+          <span>UAE · MIDDLE EAST</span>
         </div>
       </section>
 
@@ -526,46 +442,53 @@ export function Index() {
         <div className="section-container">
           <Reveal>
             <SectionHeading
-              description="Seven confirmed hospital-grade neurodiagnostic services across UAE & Middle East."
+              actionHref="#contact"
+              actionLabel="Request a service"
+              description="Eight confirmed hospital-grade neurodiagnostic services across UAE & Middle East."
               eyebrow="OUR SERVICES"
-              index="01"
               title="Comprehensive neurodiagnostic solutions."
               titleId="services-title"
             />
           </Reveal>
-          <div className="service-grid">
-            {services.map((service, index) => (
-              <Reveal className="service-reveal" delay={index * 70} key={service.id}>
-                <article className="service-item">
-                  <div className="service-card-media">
-                    <img
-                      src={service.image}
-                      alt={service.name}
-                      className="service-card-img"
-                      loading="lazy"
-                    />
-                    <div className="service-card-gradient" />
-                    <div className="service-card-badge">
-                      <span className="service-card-dot" />
-                      <span>{service.badge}</span>
-                    </div>
-                    <span className="service-card-num">{service.number}</span>
-                  </div>
-                  <div className="service-body">
-                    <div className="service-meta">
-                      <span>SERVICE {service.number}</span>
-                      <span className="service-meta-line" />
-                    </div>
-                    <h3>{service.name}</h3>
-                    <p className="service-fullname">{service.fullName}</p>
-                    <p className="service-description">{service.description}</p>
-                    <a className="service-link" href="#contact">
-                      Ask about this service <ArrowRight aria-hidden="true" />
-                    </a>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+          <ServicesOrbitalGrid services={services} />
+
+          <div className="additional-services-block" id="additional-services">
+            <Reveal>
+              <div className="additional-services-top">
+                <div className="additional-services-header">
+                  <p className="section-eyebrow">
+                    <span />
+                    ADDITIONAL SERVICES
+                  </p>
+                  <h3>Equipment rental & clinical training.</h3>
+                  <p>
+                    Supporting hospital neurodiagnostic programs and clinical teams with equipment
+                    rentals, professional workshops, and hands-on technologist training. Click the
+                    clinical dossier below to inspect all additional services.
+                  </p>
+                </div>
+                <a className="section-action-cue" href="#contact">
+                  <span>Enquire about training & rental</span>
+                  <span className="section-action-arrow" aria-hidden="true">
+                    <ArrowUpRight />
+                  </span>
+                </a>
+              </div>
+            </Reveal>
+            <FrostedFolderLookbook
+              title="Additional Services"
+              subtitle="Equipment Rental & Training"
+              line="Craniomed · UAE & Middle East"
+              footer="Hospital-grade solutions"
+              wordmark="CRANIOMED"
+              openLabel="Open additional services"
+              closeLabel="Close dossier"
+              tint="#3b82f6"
+              paper="#f4f8fb"
+              background="#0b1a30"
+              height="clamp(540px, 70svh, 640px)"
+              sheets={additionalServiceSheets}
+            />
           </div>
         </div>
       </section>
@@ -641,9 +564,10 @@ export function Index() {
         <div className="section-container">
           <Reveal>
             <SectionHeading
+              actionHref="#contact"
+              actionLabel="Direct enquiry"
               description="A starting point for general service information. Personal health questions belong with a clinician."
               eyebrow="VISITOR INFORMATION"
-              index="03"
               title="Questions about our services?"
               titleId="assistant-title"
             />
@@ -825,49 +749,97 @@ export function Index() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="footer-main section-container">
-          <div className="footer-brand">
-            <BrandLogo compact />
-            <p>
-              EEG, intraoperative neuromonitoring,
+      <GlyphPortal
+        word="CRANIOMED"
+        scrollLength={1.6}
+        interactive={true}
+        enterLabel="Enter footer"
+        className="gp-footer-portal"
+        front={
+          <div className="gp-footer-front section-container">
+            <div className="gp-footer-front-top">
+              <span className="section-eyebrow">
+                <span /> CRANIOMED · UAE &amp; MIDDLE EAST
+              </span>
+              <span className="gp-footer-services-line">
+                EEG · INTRAOPERATIVE NEUROMONITORING · POLYSOMNOGRAPHY
+              </span>
+            </div>
+            <p className="gp-footer-front-sub">
+              EEG, intraoperative neuromonitoring, and polysomnography.
+            </p>
+          </div>
+        }
+      >
+        <div className="gp-footer-arrival section-container">
+          <div className="gp-footer-arrival-copy">
+            <p className="gp-footer-arrival-eyebrow">
+              <span /> CRANIOMED · UAE &amp; MIDDLE EAST
+            </p>
+            <h2>
+              Hospital-grade neurodiagnostics.
               <br />
-              and polysomnography.
-            </p>
-          </div>
-          <div className="footer-links">
-            <span>EXPLORE</span>
-            <a href="#services">Services</a>
-            <a href="#approach">Approach</a>
-            <a href="#about">Who We Are</a>
-            <a href="#assistant">Information assistant</a>
-          </div>
-          <div className="footer-links">
-            <span>ENQUIRIES</span>
-            <a href="#contact">
-              General enquiry <ArrowUpRight aria-hidden="true" />
-            </a>
-            <a className="footer-contact-link" href="mailto:jishnubsv@gmail.com">
-              jishnubsv@gmail.com
-            </a>
-            <span className="footer-note">UAE & Middle East Coverage</span>
-          </div>
-          <div className="footer-legal">
-            <span>MEDICAL INFORMATION</span>
+              <span>Wherever care happens.</span>
+            </h2>
             <p>
-              Content is general in nature and is not a substitute for professional medical advice,
-              diagnosis, or treatment.
+              EEG, intraoperative neuromonitoring, and polysomnography across the home, ICU, and
+              operating room.
             </p>
           </div>
+          <div className="gp-footer-arrival-actions">
+            <a className="gp-footer-cta-primary" href="#contact">
+              General enquiry <ArrowRight aria-hidden="true" />
+            </a>
+            <a className="gp-footer-cta-secondary" href="mailto:jishnubsv@gmail.com">
+              jishnubsv@gmail.com <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
         </div>
-        <div className="footer-bottom section-container">
-          <span>© {new Date().getFullYear()} CRANIOMED</span>
-          <span>EEG · INTRAOPERATIVE NEUROMONITORING · POLYSOMNOGRAPHY</span>
-          <a href="#top">
-            BACK TO TOP <Plus aria-hidden="true" />
-          </a>
-        </div>
-      </footer>
+        <footer className="site-footer">
+          <div className="footer-main section-container">
+            <div className="footer-brand">
+              <BrandLogo compact />
+              <p>
+                EEG, intraoperative neuromonitoring,
+                <br />
+                and polysomnography.
+              </p>
+            </div>
+            <div className="footer-links">
+              <span>EXPLORE</span>
+              <a href="/">Home</a>
+              <a href="#services">Services</a>
+              <a href="#additional-services">Equipment Rental</a>
+              <a href="/academy">Craniomed Academy</a>
+              <a href="#about">About Us</a>
+            </div>
+            <div className="footer-links">
+              <span>ENQUIRIES</span>
+              <a href="#contact">
+                General enquiry <ArrowUpRight aria-hidden="true" />
+              </a>
+              <a className="footer-contact-link" href="mailto:jishnubsv@gmail.com">
+                jishnubsv@gmail.com
+              </a>
+              <span className="footer-note">UAE & Middle East Coverage</span>
+            </div>
+            <div className="footer-legal">
+              <span>MEDICAL INFORMATION</span>
+              <p>
+                Content is general in nature and is not a substitute for professional medical advice,
+                diagnosis, or treatment.
+              </p>
+            </div>
+          </div>
+          <div className="footer-bottom section-container">
+            <span>© {new Date().getFullYear()} CRANIOMED</span>
+            <span>EEG · INTRAOPERATIVE NEUROMONITORING · POLYSOMNOGRAPHY</span>
+            <a href="#top">
+              BACK TO TOP <Plus aria-hidden="true" />
+            </a>
+          </div>
+        </footer>
+      </GlyphPortal>
     </main>
   );
 }

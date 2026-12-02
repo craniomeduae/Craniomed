@@ -7,7 +7,7 @@ import {
   assistantRequestSchema,
   prepareAssistantHistory,
 } from "@/lib/craniomed-assistant-validation";
-import { services } from "@/lib/craniomed-content";
+import { additionalServices, services } from "@/lib/craniomed-content";
 
 describe("CRANIOMED assistant request limits", () => {
   it("lists all confirmed CRANIOMED services", () => {
@@ -19,6 +19,12 @@ describe("CRANIOMED assistant request limits", () => {
       "QSART / QEEG",
       "TCP",
       "Nerve Conduction Studies (NCS)",
+      "Polysomnography (Sleep Study Level 2–4)",
+    ]);
+    expect(additionalServices.map((service) => service.name)).toEqual([
+      "Medical Equipment Rental",
+      "Educational Training",
+      "Neurophysiology Technician Training",
     ]);
   });
 
