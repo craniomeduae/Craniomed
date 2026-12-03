@@ -98,8 +98,8 @@ function layoutFor(W: number, H: number, n: number) {
     140,
     Math.round(
       compact
-        ? Math.min(areaH / 1.12, (W - g * 2) / 1.08 / ASPECT)
-        : Math.min(areaH / 1.24, H * 0.68, (W / 2 - g) / 1.22 / ASPECT),
+        ? Math.min(areaH / 1.08, (W - g * 2) / 1.04 / ASPECT)
+        : Math.min(areaH / 1.15, H * 0.76, (W / 2 - g) / 1.15 / ASPECT),
     ),
   );
   const fw = Math.round(fh * ASPECT);
@@ -111,7 +111,7 @@ function layoutFor(W: number, H: number, n: number) {
   const pw = Math.floor(
     Math.min(
       (W - g * 2 - gap * (cols - 1)) / (cols + turn * 2),
-      fw * 0.72,
+      fw * 0.86,
       compact ? (fh * 1.12 - gap * (rows - 1)) / rows / PRINT_RATIO : fw,
     ),
   );
@@ -324,7 +324,7 @@ export function FrostedFolderLookbook({
   background = "#0b1a30",
   defaultOpen = false,
   onOpenChange,
-  height = "620px",
+  height = "740px",
   className,
 }: FrostedFolderLookbookProps) {
   const list = React.useMemo(() => sheets.slice(0, 4), [sheets]);

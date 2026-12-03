@@ -211,8 +211,9 @@ export function WhoWeAreHorizontal() {
               </div>
 
               <p className="who-reveal-item who-panel-body">
-                ABRET-certified technologists, board-certified neurologists — backed by a dedicated
-                team with 20+ years of clinical & technical experience.
+                American Board Certified EEG / EMG / Polysomnography Technologists and
+                board-certified neurologists — backed by a dedicated team with 20+ years of
+                clinical & technical experience.
               </p>
 
               <div className="who-reveal-item who-credential-tags">
@@ -222,7 +223,7 @@ export function WhoWeAreHorizontal() {
                 </div>
                 <div className="who-cred-tag">
                   <CheckCircle2 aria-hidden="true" />
-                  <span>ABRET-Certified Technologists On-Site</span>
+                  <span>American Board Certified EEG / EMG / Polysomnography Technologist On-Site</span>
                 </div>
                 <div className="who-cred-tag">
                   <CheckCircle2 aria-hidden="true" />
@@ -242,7 +243,7 @@ export function WhoWeAreHorizontal() {
                   <ShieldCheck />
                 </div>
                 <span className="who-radar-metric top-left">20+ YRS EXPERIENCE</span>
-                <span className="who-radar-metric bottom-right">ABRET · BOARD CERTIFIED</span>
+                <span className="who-radar-metric bottom-right">AMERICAN BOARD CERTIFIED</span>
               </div>
             </div>
           </div>
@@ -382,7 +383,10 @@ export function WhoWeAreHorizontal() {
               <div className="who-trust-box">
                 <span className="who-trust-box-num">01</span>
                 <span className="who-trust-box-dot" />
-                <h4>ABRET-Certified Technologists · 20+ Years Experience</h4>
+                <h4>
+                  American Board Certified EEG / EMG / Polysomnography Technologist · 20+ Years
+                  Experience
+                </h4>
                 <p>Seasoned team with 20+ years of technical expertise in precision electrode placement, impedance verification, and artifact rejection.</p>
               </div>
 

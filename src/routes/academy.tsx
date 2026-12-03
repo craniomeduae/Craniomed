@@ -42,6 +42,9 @@ export const Route = createFileRoute("/academy")({
           "Explore clinical neurophysiology education, professional training, and practical workshops in EEG, NCS/EMG, VEP, BERA, and IONM.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/neural-signal-hero.jpg" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/neural-signal-hero.jpg" },
     ],
   }),
   component: AcademyPage,
@@ -86,7 +89,7 @@ const learningApproachCards = [
     number: "01",
     title: "Theoretical Learning & Seminars",
     description:
-      "Structured clinical neurophysiology seminars and foundational theory sessions grounded in real-world hospital protocols and ABRET-aligned standards.",
+      "Structured clinical neurophysiology seminars and foundational theory sessions grounded in real-world hospital protocols and American Board Certified EEG / EMG / Polysomnography Technologist standards.",
     icon: BookOpen,
     image: "/services/qsart.jpg",
   },
@@ -246,7 +249,7 @@ export function AcademyPage() {
             <span className="hero-kicker-rule" />
           </p>
           <h1 id="academy-hero-title">
-            Where Brain Science
+            Where Brain Science{" "}
             <br />
             <span>Education Begins.</span>
           </h1>

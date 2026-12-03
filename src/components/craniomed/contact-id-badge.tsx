@@ -63,6 +63,7 @@ export function ContactIdBadge() {
                 <div>
                   <span>PHONE / COORDINATION DESK</span>
                   <a href="tel:+97141234567">+971 4 123 4567</a>
+                  <a href="tel:+971543850963">+971 54 385 0963</a>
                 </div>
               </div>
 
@@ -89,7 +90,10 @@ export function ContactIdBadge() {
             <div className="craniomed-badge-fields">
               <div>
                 <span>TEAM</span>
-                <strong>ABRET-Certified &amp; Board Neurologists</strong>
+                <strong>
+                  American Board Certified EEG / EMG / Polysomnography Technologist &amp;
+                  Board-Certified Neurologists
+                </strong>
               </div>
               <div>
                 <span>EXPERIENCE</span>

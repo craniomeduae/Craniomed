@@ -128,6 +128,11 @@ describe("CRANIOMED assistant request limits", () => {
       const eegReply = await ask("What EEG services do you offer?");
       expect(eegReply).toContain("Ambulatory EEG");
 
+      const ecgReply = await ask("what is ECG");
+      expect(ecgReply).toContain("heart");
+      expect(ecgReply).toContain("Electroencephalogram");
+      expect(ecgReply).toContain("Home EEG");
+
       const sleepCompare = await ask("What is the difference between sleep study level 2 and 3?");
       expect(sleepCompare).toContain("Level 2");
       expect(sleepCompare).toContain("Level 3");
@@ -139,7 +144,9 @@ describe("CRANIOMED assistant request limits", () => {
       expect(security).toContain("Encrypted Neuro Telemetry");
 
       const trust = await ask("how trust");
-      expect(trust).toContain("ABRET-Certified Technologists");
+      expect(trust).toContain(
+        "American Board Certified EEG / EMG / Polysomnography Technologist",
+      );
 
       const weakness = await ask("what is your team weakness");
       expect(weakness).toContain("scope and boundaries");
@@ -154,6 +161,7 @@ describe("CRANIOMED assistant request limits", () => {
 
       const contact = await ask("how contact");
       expect(contact).toContain("+971 4 123 4567");
+      expect(contact).toContain("+971 54 385 0963");
 
       const about = await ask("who are you");
       expect(about).toContain("Record");

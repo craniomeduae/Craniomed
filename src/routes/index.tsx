@@ -1,4 +1,4 @@
-import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
+import { WebsiteAssistant } from "@/components/craniomed/assistant-provider";
 import { ContactIdBadge } from "@/components/craniomed/contact-id-badge";
 import { ServicesOrbitalGrid } from "@/components/craniomed/services-orbital-grid";
 import { BrandLogo, SiteHeader } from "@/components/craniomed/site-header";
@@ -50,7 +50,9 @@ export const Route = createFileRoute("/")({
           "General information about EEG, intraoperative neuromonitoring, and polysomnography services from CRANIOMED.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/neural-signal-hero.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/neural-signal-hero.jpg" },
     ],
   }),
   component: Index,
@@ -389,7 +391,7 @@ export function Index() {
             <span className="hero-kicker-rule" />
           </p>
           <h1 id="hero-title">
-            EEG, Intraoperative Neurophysiological Monitoring
+            EEG, Intraoperative Neurophysiological Monitoring{" "}
             <br />
             <span>and Sleep Studies.</span>
           </h1>
@@ -412,7 +414,8 @@ export function Index() {
               <Sparkles aria-hidden="true" /> 20+ Years Clinical & Tech Experience
             </span>
             <span className="hero-badge">
-              <ShieldCheck aria-hidden="true" /> ABRET-Certified Team
+              <ShieldCheck aria-hidden="true" /> American Board Certified EEG / EMG / Polysomnography
+              Technologist
             </span>
             <span className="hero-badge">
               <Clock3 aria-hidden="true" /> Rapid Turnaround (48h / 5d)
@@ -488,7 +491,7 @@ export function Index() {
               tint="#3b82f6"
               paper="#f4f8fb"
               background="#0b1a30"
-              height="clamp(540px, 70svh, 640px)"
+              height="clamp(680px, 84svh, 820px)"
               sheets={additionalServiceSheets}
             />
           </div>
@@ -763,13 +766,18 @@ export function Index() {
                   <strong>info@craniomed.me</strong>
                 </div>
               </a>
-              <a className="gp-footer-contact-card" href="tel:+97141234567">
+              <div className="gp-footer-contact-card">
                 <Phone aria-hidden="true" />
                 <div>
                   <span>COORDINATION PHONE</span>
-                  <strong>+971 4 123 4567</strong>
+                  <strong>
+                    <a href="tel:+97141234567">+971 4 123 4567</a>
+                  </strong>
+                  <strong>
+                    <a href="tel:+971543850963">+971 54 385 0963</a>
+                  </strong>
                 </div>
-              </a>
+              </div>
               <div className="gp-footer-contact-card">
                 <MapPin aria-hidden="true" />
                 <div>
@@ -826,6 +834,7 @@ export function Index() {
                     <div>
                       <span>PHONE</span>
                       <strong>+971 4 123 4567</strong>
+                      <strong>+971 54 385 0963</strong>
                     </div>
                     <div>
                       <span>REGION</span>
@@ -846,7 +855,10 @@ export function Index() {
                   <div className="craniomed-badge-fields">
                     <div>
                       <span>TEAM</span>
-                      <strong>ABRET-Certified &amp; Board Neurologists</strong>
+                      <strong>
+                        American Board Certified EEG / EMG / Polysomnography Technologist &amp;
+                        Board-Certified Neurologists
+                      </strong>
                     </div>
                     <div>
                       <span>EXPERIENCE</span>
