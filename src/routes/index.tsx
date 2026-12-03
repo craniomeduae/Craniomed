@@ -764,13 +764,18 @@ export function Index() {
                   <strong>info@craniomed.me</strong>
                 </div>
               </a>
-              <a className="gp-footer-contact-card" href="tel:+971543850963">
+              <div className="gp-footer-contact-card">
                 <Phone aria-hidden="true" />
                 <div>
                   <span>COORDINATION PHONE</span>
-                  <strong>+971 54 385 0963</strong>
+                  <strong>
+                    <a href="tel:+97141234567">+971 4 123 4567</a>
+                  </strong>
+                  <strong>
+                    <a href="tel:+971543850963">+971 54 385 0963</a>
+                  </strong>
                 </div>
-              </a>
+              </div>
               <div className="gp-footer-contact-card">
                 <MapPin aria-hidden="true" />
                 <div>
@@ -826,6 +831,7 @@ export function Index() {
                     </div>
                     <div>
                       <span>PHONE</span>
+                      <strong>+971 4 123 4567</strong>
                       <strong>+971 54 385 0963</strong>
                     </div>
                     <div>
