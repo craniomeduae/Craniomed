@@ -448,7 +448,7 @@ export function Index() {
           <Reveal>
             <SectionHeading
               actionHref="#contact"
-              actionLabel="Request a service"
+              actionLabel="connect"
               description="Eight confirmed hospital-grade neurodiagnostic services across UAE & Middle East."
               eyebrow="OUR SERVICES"
               title="Comprehensive neurodiagnostic solutions."
@@ -572,7 +572,7 @@ export function Index() {
               actionHref="#contact"
               actionLabel="Direct enquiry"
               description="A starting point for general service information. Personal health questions belong with a clinician."
-              eyebrow="VISITOR INFORMATION"
+              eyebrow="Ask me"
               title="Questions about our services?"
               titleId="assistant-title"
             />
