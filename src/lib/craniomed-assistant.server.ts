@@ -98,7 +98,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
   // 2. Polite acknowledgment
   if (/^(thanks|thank\s*you|thx|ok|okay|great|got it|cool|helpful|nice)[!.,?\s]*$/i.test(q)) {
     return (
-      "You’re very welcome. Please feel free to ask any other questions, or contact our coordination desk anytime at **info@craniomed.me** or **+971 4 123 4567**."
+      "You’re very welcome. Please feel free to ask any other questions, or contact our coordination desk anytime at **info@craniomed.me** or **+971 54 385 0963**."
     );
   }
 
@@ -287,7 +287,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
     return (
       "Alongside our diagnostic modalities, CRANIOMED offers three **Additional Services**:\n\n" +
       `${items}\n\n` +
-      "You can explore training on our **Craniomed Academy** page, or contact **info@craniomed.me** and **+971 4 123 4567** to discuss equipment rental or workshops."
+      "You can explore training on our **Craniomed Academy** page, or contact **info@craniomed.me** and **+971 54 385 0963** to discuss equipment rental or workshops."
     );
   }
 
@@ -306,7 +306,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
     if (wantsRental && !wantsTraining) {
       return (
         "Our **Medical Equipment Rental** service provides hospitals and clinics across the UAE & Middle East with hospital-grade **EEG, IONM, and neurodiagnostic systems**.\n\n" +
-        "To check system availability or discuss clinical arrangements, please contact **info@craniomed.me**, call **+971 4 123 4567**, or use the Enquiry Form on this page."
+        "To check system availability or discuss clinical arrangements, please contact **info@craniomed.me**, call **+971 54 385 0963**, or use the Enquiry Form on this page."
       );
     }
 
@@ -326,7 +326,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
       "• **On-Site Clinical Staffing**: American Board Certified EEG / EMG / Polysomnography Technologists for ICU EEG, IONM surgical protection, TCD, and NCS.\n" +
       "• **Remote Neurology Oversight**: HIPAA-compliant telemetry with formal physician reports in **5 business days**.\n" +
       "• **Equipment & Education**: Neurodiagnostic system rental and practical staff workshops via Craniomed Academy.\n\n" +
-      "To discuss institutional coverage, please reach **info@craniomed.me** or **+971 4 123 4567**."
+      "To discuss institutional coverage, please reach **info@craniomed.me** or **+971 54 385 0963**."
     );
   }
 
@@ -363,7 +363,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
   if (/\b(pric\w*|cost\w*|fee\w*|rate\w*|how much|quot\w*|charg\w*|insur\w*|pay\w*)\b/.test(q)) {
     return (
       "Pricing and insurance arrangements depend on the exact test, duration, and care setting (home, ICU, or operating room).\n\n" +
-      "For an accurate quotation or coverage guidance, please contact our coordination desk at **info@craniomed.me**, **+971 4 123 4567**, or via the Enquiry Form on this page."
+      "For an accurate quotation or coverage guidance, please contact our coordination desk at **info@craniomed.me**, **+971 54 385 0963**, or via the Enquiry Form on this page."
     );
   }
 
@@ -375,7 +375,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
   ) {
     return (
       "Arranging a study with CRANIOMED is straightforward:\n\n" +
-      "1. **Scheduling (Within 48 Hours)** — Reach out via the Enquiry Form, **+971 4 123 4567**, or **info@craniomed.me**.\n" +
+      "1. **Scheduling (Within 48 Hours)** — Reach out via the Enquiry Form, **+971 54 385 0963**, or **info@craniomed.me**.\n" +
       "2. **On-Site Setup** — An American Board Certified EEG / EMG / Polysomnography Technologist completes setup in the home, ICU, or operating room.\n" +
       "3. **Physician Report (5 Business Days)** — A board-certified neurologist reviews the encrypted recording and issues a formal report."
     );
@@ -391,7 +391,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
       "CRANIOMED is based in **Business Centre, Sharjah Publishing City Free Zone, Sharjah, United Arab Emirates** and serves patients, physicians, and hospitals across the **UAE & Middle East**:\n\n" +
       "• **Address**: Business Centre, Sharjah Publishing City Free Zone, Sharjah, United Arab Emirates\n" +
       "• **Email**: info@craniomed.me\n" +
-      "• **Phone**: +971 4 123 4567\n" +
+      "• **Phone**: +971 54 385 0963\n" +
       "• **Online**: Use the General Enquiry Form on the homepage or the Training Enquiry Form on Craniomed Academy."
     );
   }
@@ -427,14 +427,14 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
     }
     if (priorTopic === "rental") {
       return (
-        "Our **Medical Equipment Rental** supports hospital and clinic neurodiagnostic programs with EEG and IONM systems. Reach **info@craniomed.me** or **+971 4 123 4567** to discuss availability."
+        "Our **Medical Equipment Rental** supports hospital and clinic neurodiagnostic programs with EEG and IONM systems. Reach **info@craniomed.me** or **+971 54 385 0963** to discuss availability."
       );
     }
   }
 
   return (
     `I can answer questions across all areas of CRANIOMED—including our neurodiagnostic tests, preparation guidance, equipment rental, Craniomed Academy, team credentials, data security, and UAE scheduling—though I don’t have specific information on "${lastUser.slice(0, 75).trim()}".\n\n` +
-    "You can ask a question about any service or section, or contact our team directly at **info@craniomed.me** or **+971 4 123 4567**."
+    "You can ask a question about any service or section, or contact our team directly at **info@craniomed.me** or **+971 54 385 0963**."
   );
 }
 

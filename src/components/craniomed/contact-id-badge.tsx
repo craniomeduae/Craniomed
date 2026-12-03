@@ -62,7 +62,7 @@ export function ContactIdBadge() {
                 <Phone aria-hidden="true" />
                 <div>
                   <span>PHONE / COORDINATION DESK</span>
-                  <a href="tel:+97141234567">+971 4 123 4567</a>
+                  <a href="tel:+971543850963">+971 54 385 0963</a>
                 </div>
               </div>
 

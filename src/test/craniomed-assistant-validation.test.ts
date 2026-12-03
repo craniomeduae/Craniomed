@@ -155,7 +155,7 @@ describe("CRANIOMED assistant request limits", () => {
       expect(additional).not.toContain("eight core neurodiagnostic services");
 
       const contact = await ask("how contact");
-      expect(contact).toContain("+971 4 123 4567");
+      expect(contact).toContain("+971 54 385 0963");
 
       const about = await ask("who are you");
       expect(about).toContain("Record");

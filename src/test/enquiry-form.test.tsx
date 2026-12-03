@@ -242,9 +242,9 @@ describe("Enquiry Form", () => {
     expect(emailLink).not.toBeNull();
     expect(emailLink).toHaveTextContent("info@craniomed.me");
 
-    const phoneLink = idCard.querySelector('a[href="tel:+97141234567"]');
+    const phoneLink = idCard.querySelector('a[href="tel:+971543850963"]');
     expect(phoneLink).not.toBeNull();
-    expect(phoneLink).toHaveTextContent("+971 4 123 4567");
+    expect(phoneLink).toHaveTextContent("+971 54 385 0963");
 
     // Flip control, map under form, and footer lanyard badge remain intact
     expect(idCard.querySelector("button")).toHaveTextContent("Show back");
