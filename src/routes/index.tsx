@@ -412,7 +412,8 @@ export function Index() {
               <Sparkles aria-hidden="true" /> 20+ Years Clinical & Tech Experience
             </span>
             <span className="hero-badge">
-              <ShieldCheck aria-hidden="true" /> ABRET-Certified Team
+              <ShieldCheck aria-hidden="true" /> American Board Certified EEG / EMG / Polysomnography
+              Technologist
             </span>
             <span className="hero-badge">
               <Clock3 aria-hidden="true" /> Rapid Turnaround (48h / 5d)
@@ -846,7 +847,10 @@ export function Index() {
                   <div className="craniomed-badge-fields">
                     <div>
                       <span>TEAM</span>
-                      <strong>ABRET-Certified &amp; Board Neurologists</strong>
+                      <strong>
+                        American Board Certified EEG / EMG / Polysomnography Technologist &amp;
+                        Board-Certified Neurologists
+                      </strong>
                     </div>
                     <div>
                       <span>EXPERIENCE</span>

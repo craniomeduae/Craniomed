@@ -139,7 +139,9 @@ describe("CRANIOMED assistant request limits", () => {
       expect(security).toContain("Encrypted Neuro Telemetry");
 
       const trust = await ask("how trust");
-      expect(trust).toContain("ABRET-Certified Technologists");
+      expect(trust).toContain(
+        "American Board Certified EEG / EMG / Polysomnography Technologist",
+      );
 
       const weakness = await ask("what is your team weakness");
       expect(weakness).toContain("scope and boundaries");

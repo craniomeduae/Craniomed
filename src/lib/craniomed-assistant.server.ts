@@ -68,7 +68,7 @@ function getPriorContextTopic(messages: AssistantChatMessage[]): ContextTopic {
     if (/\b(hipaa|secur\w*|encrypt\w*|privac\w*)\b/i.test(msg.content)) {
       return "security";
     }
-    if (/\b(trust\w*|abret|standard\w*)\b/i.test(msg.content)) {
+    if (/\b(trust\w*|abret|american\s+board|standard\w*)\b/i.test(msg.content)) {
       return "trust";
     }
     if (/\b(exper\w*|20\+?)\b/i.test(msg.content)) {
@@ -154,7 +154,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
   ) {
     return (
       "Clinicians and families trust CRANIOMED for consistent hospital standards:\n\n" +
-      "• **ABRET-Certified Technologists**: Specialists perform precise electrode placement, impedance verification, and artifact control on-site.\n" +
+      "• **American Board Certified EEG / EMG / Polysomnography Technologist**: On-site specialists perform precise electrode placement, impedance verification, and artifact control.\n" +
       "• **Board-Certified Neurologists**: Every study receives formal clinical interpretation meeting hospital diagnostic criteria.\n" +
       "• **Proven Experience & SLAs**: Over **20+ years** of combined expertise, **48-hour** scheduling, **5-business-day** reporting, and HIPAA-compliant security."
     );
@@ -162,14 +162,14 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
 
   // 7. Team Experience & Credentials
   if (
-    /\b(exper\w*|20\s*\+?|\byears?\b|team|staff|technolog\w*|neurolog\w*|physician\w*|doctor\w*|abret|credent\w*|qualif\w*)\b/.test(
+    /\b(exper\w*|20\s*\+?|\byears?\b|team|staff|technolog\w*|neurolog\w*|physician\w*|doctor\w*|abret|american\s+board|credent\w*|qualif\w*)\b/.test(
       q,
     ) &&
     !/\b(hospital|clinic|partner)\b/.test(q)
   ) {
     return (
       "Our clinical team combines **20+ years** of neurodiagnostic and technical expertise:\n\n" +
-      "• **On-Site Specialists**: **ABRET-certified technologists** conduct studies in the home, hospital ICU, and operating room.\n" +
+      "• **On-Site Specialists**: **American Board Certified EEG / EMG / Polysomnography Technologists** conduct studies in the home, hospital ICU, and operating room.\n" +
       "• **Remote Physician Oversight**: **Board-certified neurologists** evaluate recordings and deliver formal reports within **5 business days**.\n" +
       "• **Clinical Educators**: Senior team members also lead workshops and technician training through Craniomed Academy."
     );
@@ -323,7 +323,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
   if (/\b(hospital\w*|clinic\w*|partner\w*|refer\w*|outsource|b2b|contract|department|surgeons?)\b/.test(q)) {
     return (
       "CRANIOMED partners with hospitals, clinics, and surgical teams across the UAE & Middle East to deliver:\n\n" +
-      "• **On-Site Clinical Staffing**: ABRET-certified technologists for ICU EEG, IONM surgical protection, TCD, and NCS.\n" +
+      "• **On-Site Clinical Staffing**: American Board Certified EEG / EMG / Polysomnography Technologists for ICU EEG, IONM surgical protection, TCD, and NCS.\n" +
       "• **Remote Neurology Oversight**: HIPAA-compliant telemetry with formal physician reports in **5 business days**.\n" +
       "• **Equipment & Education**: Neurodiagnostic system rental and practical staff workshops via Craniomed Academy.\n\n" +
       "To discuss institutional coverage, please reach **info@craniomed.me** or **+971 4 123 4567**."
@@ -343,7 +343,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
         : "";
     return (
       `${details}${extraMonitoringNote}\n\n` +
-      "Studies are performed across the UAE & Middle East by ABRET-certified technologists with remote board-certified neurologist oversight, **48-hour** scheduling, and **5-business-day** reporting."
+      "Studies are performed across the UAE & Middle East by American Board Certified EEG / EMG / Polysomnography Technologists with remote board-certified neurologist oversight, **48-hour** scheduling, and **5-business-day** reporting."
     );
   }
 
@@ -376,7 +376,7 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
     return (
       "Arranging a study with CRANIOMED is straightforward:\n\n" +
       "1. **Scheduling (Within 48 Hours)** — Reach out via the Enquiry Form, **+971 4 123 4567**, or **info@craniomed.me**.\n" +
-      "2. **On-Site Setup** — An ABRET-certified technologist completes setup in the home, ICU, or operating room.\n" +
+      "2. **On-Site Setup** — An American Board Certified EEG / EMG / Polysomnography Technologist completes setup in the home, ICU, or operating room.\n" +
       "3. **Physician Report (5 Business Days)** — A board-certified neurologist reviews the encrypted recording and issues a formal report."
     );
   }

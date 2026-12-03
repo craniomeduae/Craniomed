@@ -89,7 +89,10 @@ export function ContactIdBadge() {
             <div className="craniomed-badge-fields">
               <div>
                 <span>TEAM</span>
-                <strong>ABRET-Certified &amp; Board Neurologists</strong>
+                <strong>
+                  American Board Certified EEG / EMG / Polysomnography Technologist &amp;
+                  Board-Certified Neurologists
+                </strong>
               </div>
               <div>
                 <span>EXPERIENCE</span>

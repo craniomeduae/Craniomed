@@ -86,7 +86,7 @@ const learningApproachCards = [
     number: "01",
     title: "Theoretical Learning & Seminars",
     description:
-      "Structured clinical neurophysiology seminars and foundational theory sessions grounded in real-world hospital protocols and ABRET-aligned standards.",
+      "Structured clinical neurophysiology seminars and foundational theory sessions grounded in real-world hospital protocols and American Board Certified EEG / EMG / Polysomnography Technologist standards.",
     icon: BookOpen,
     image: "/services/qsart.jpg",
   },
