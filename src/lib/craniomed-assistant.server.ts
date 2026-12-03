@@ -359,6 +359,19 @@ function buildGroundedReply(messages: AssistantChatMessage[]): string {
     );
   }
 
+  // 16b. Cardiac ECG / EKG vs Neurodiagnostic EEG
+  if (/\b(ecg|ekg|electrocardiogra\w*)\b/.test(q)) {
+    return (
+      "**ECG / EKG** (*Electrocardiogram*) measures the electrical activity of the **heart** and is a cardiology test rather than a standalone service offered by CRANIOMED.\n\n" +
+      "If you meant **EEG** (*Electroencephalogram*), CRANIOMED specializes in recording **brain** electrical activity across the UAE & Middle East:\n\n" +
+      "• **Ambulatory EEG** — Extended everyday monitoring during normal routines.\n" +
+      "• **Home EEG** — Scheduled in-home monitoring with an on-site technologist.\n" +
+      "• **ICU EEG** — Continuous critical-care brain monitoring.\n" +
+      "• **QSART / QEEG** — Quantitative brain mapping and autonomic evaluation.\n\n" +
+      "*(Note: Level 2 **Polysomnography** sleep studies also record multi-channel physiological signals during sleep.)* Reach us at **info@craniomed.me** or **+971 4 123 4567 / +971 54 385 0963** if you’d like help scheduling a neurodiagnostic study."
+    );
+  }
+
   // 17. Pricing & Insurance
   if (/\b(pric\w*|cost\w*|fee\w*|rate\w*|how much|quot\w*|charg\w*|insur\w*|pay\w*)\b/.test(q)) {
     return (

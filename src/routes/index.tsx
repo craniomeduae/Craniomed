@@ -1,4 +1,4 @@
-import { WebsiteAssistant } from "@/components/craniomed/assistant-chat";
+import { WebsiteAssistant } from "@/components/craniomed/assistant-provider";
 import { ContactIdBadge } from "@/components/craniomed/contact-id-badge";
 import { ServicesOrbitalGrid } from "@/components/craniomed/services-orbital-grid";
 import { BrandLogo, SiteHeader } from "@/components/craniomed/site-header";
@@ -50,7 +50,9 @@ export const Route = createFileRoute("/")({
           "General information about EEG, intraoperative neuromonitoring, and polysomnography services from CRANIOMED.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/neural-signal-hero.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/neural-signal-hero.jpg" },
     ],
   }),
   component: Index,
@@ -389,7 +391,7 @@ export function Index() {
             <span className="hero-kicker-rule" />
           </p>
           <h1 id="hero-title">
-            EEG, Intraoperative Neurophysiological Monitoring
+            EEG, Intraoperative Neurophysiological Monitoring{" "}
             <br />
             <span>and Sleep Studies.</span>
           </h1>
@@ -489,7 +491,7 @@ export function Index() {
               tint="#3b82f6"
               paper="#f4f8fb"
               background="#0b1a30"
-              height="clamp(540px, 70svh, 640px)"
+              height="clamp(680px, 84svh, 820px)"
               sheets={additionalServiceSheets}
             />
           </div>

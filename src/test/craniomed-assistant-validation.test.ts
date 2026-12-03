@@ -128,6 +128,11 @@ describe("CRANIOMED assistant request limits", () => {
       const eegReply = await ask("What EEG services do you offer?");
       expect(eegReply).toContain("Ambulatory EEG");
 
+      const ecgReply = await ask("what is ECG");
+      expect(ecgReply).toContain("heart");
+      expect(ecgReply).toContain("Electroencephalogram");
+      expect(ecgReply).toContain("Home EEG");
+
       const sleepCompare = await ask("What is the difference between sleep study level 2 and 3?");
       expect(sleepCompare).toContain("Level 2");
       expect(sleepCompare).toContain("Level 3");

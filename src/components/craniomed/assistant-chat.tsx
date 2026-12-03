@@ -12,17 +12,12 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
-import assistantMark from "@/assets/craniomed-symbol.png";
-import {
-  MAX_ASSISTANT_MESSAGES,
-  prepareAssistantHistory,
-} from "@/lib/craniomed-assistant-validation";
+import { RobotStage, RobotVisorMark } from "@/components/ui/robot-hero";
+import { messageText, useAssistantChat } from "@/components/craniomed/assistant-provider";
 import { cn } from "@/lib/utils";
-import type { UIMessage } from "ai";
 import {
   ArrowLeft,
   ArrowUpRight,
-  AudioLines,
   Check,
   CircleAlert,
   MessageCircle,
@@ -31,343 +26,8 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-import {
-  createContext,
-  type FormEvent,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-
-type ConversationRecord = {
-  id: string;
-  title: string;
-  messages: UIMessage[];
-  updatedAt: number;
-};
-
-type RequestState = "idle" | "submitted" | "streaming" | "error";
-
-type ChatContextValue = {
-  conversations: ConversationRecord[];
-  ensureConversation: (id: string) => void;
-  createConversation: () => string;
-  deleteConversation: (id: string) => void;
-  sendMessage: (id: string, text: string) => void;
-  stopMessage: (id: string) => void;
-  retryMessage: (id: string) => void;
-  requestState: (id: string) => RequestState;
-  errorFor: (id: string) => string | undefined;
-};
-
-const ChatContext = createContext<ChatContextValue | null>(null);
-
-function createMessage(role: "user" | "assistant", text: string): UIMessage {
-  return {
-    id: crypto.randomUUID(),
-    role,
-    parts: [{ type: "text", text }],
-  };
-}
-
-function messageText(message: UIMessage): string {
-  return message.parts
-    .filter((part) => part.type === "text")
-    .map((part) => part.text)
-    .join("");
-}
-
-export function AssistantChatProvider({ children }: { children: ReactNode }) {
-  const [conversations, setConversations] = useState<ConversationRecord[]>([]);
-  const [states, setStates] = useState<Record<string, RequestState>>({});
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const activeControllers = useRef(new Map<string, AbortController>());
-
-  useEffect(
-    () => () => {
-      for (const controller of activeControllers.current.values()) {
-        controller.abort();
-      }
-    },
-    [],
-  );
-
-  const ensureConversation = useCallback((id: string) => {
-    setConversations((current) => {
-      if (current.some((conversation) => conversation.id === id)) return current;
-      return [
-        {
-          id,
-          title: "New conversation",
-          messages: [],
-          updatedAt: Date.now(),
-        },
-        ...current,
-      ];
-    });
-  }, []);
-
-  const createConversation = useCallback(() => {
-    const id = crypto.randomUUID();
-    setConversations((current) => [
-      { id, title: "New conversation", messages: [], updatedAt: Date.now() },
-      ...current,
-    ]);
-    return id;
-  }, []);
-
-  const deleteConversation = useCallback((id: string) => {
-    activeControllers.current.get(id)?.abort();
-    activeControllers.current.delete(id);
-    setConversations((current) => current.filter((conversation) => conversation.id !== id));
-    setStates((current) => {
-      const next = { ...current };
-      delete next[id];
-      return next;
-    });
-    setErrors((current) => {
-      const next = { ...current };
-      delete next[id];
-      return next;
-    });
-    setDrafts((current) => {
-      const next = { ...current };
-      delete next[id];
-      return next;
-    });
-  }, []);
-
-  const updateAssistantText = useCallback((id: string, assistantId: string, text: string) => {
-    setConversations((current) =>
-      current.map((conversation) =>
-        conversation.id !== id
-          ? conversation
-          : {
-              ...conversation,
-              messages: conversation.messages.map((message) =>
-                message.id === assistantId
-                  ? { ...message, parts: [{ type: "text", text }] }
-                  : message,
-              ),
-              updatedAt: Date.now(),
-            },
-      ),
-    );
-  }, []);
-
-  const runMessage = useCallback(
-    async (id: string, text: string, isRetry = false) => {
-      const conversation = conversations.find((item) => item.id === id);
-      if (
-        !conversation ||
-        activeControllers.current.has(id) ||
-        states[id] === "submitted" ||
-        states[id] === "streaming"
-      ) {
-        return;
-      }
-
-      const userMessage = isRetry ? undefined : createMessage("user", text);
-      const assistantMessage = createMessage("assistant", "");
-      const prior = isRetry ? conversation.messages.slice(0, -1) : conversation.messages;
-      const nextMessages = [...prior, ...(userMessage ? [userMessage] : []), assistantMessage];
-
-      setConversations((current) =>
-        current.map((item) =>
-          item.id !== id
-            ? item
-            : {
-                ...item,
-                title:
-                  item.title === "New conversation" && userMessage
-                    ? text.slice(0, 42).trim() || "New conversation"
-                    : item.title,
-                messages: nextMessages,
-                updatedAt: Date.now(),
-              },
-        ),
-      );
-      setStates((current) => ({ ...current, [id]: "submitted" }));
-      setErrors((current) => ({ ...current, [id]: "" }));
-
-      const controller = new AbortController();
-      activeControllers.current.set(id, controller);
-
-      try {
-        const history = prepareAssistantHistory(
-          nextMessages
-            .filter((message) => message.id !== assistantMessage.id)
-            .map((message) => ({
-              role: message.role as "user" | "assistant",
-              content: messageText(message),
-            }))
-            .filter((message) => message.content.length > 0)
-            .slice(-MAX_ASSISTANT_MESSAGES),
-        );
-        const response = await fetch("/api/assistant", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ messages: history }),
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          const result: unknown = await response.json().catch(() => null);
-          const message =
-            result &&
-            typeof result === "object" &&
-            "error" in result &&
-            typeof result.error === "string"
-              ? result.error
-              : "The assistant could not reply. Please try again.";
-          throw new Error(message);
-        }
-
-        if (!response.body) {
-          throw new Error("The assistant response could not be read.");
-        }
-
-        setStates((current) => ({ ...current, [id]: "streaming" }));
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffered = "";
-        let answer = "";
-
-        const consumeEvents = (source: string) => {
-          buffered += source;
-          let boundary = /\r?\n\r?\n/.exec(buffered);
-          while (boundary && boundary.index !== undefined) {
-            const frame = buffered.slice(0, boundary.index);
-            buffered = buffered.slice(boundary.index + boundary[0].length);
-            for (const line of frame.split("\n")) {
-              if (!line.startsWith("data:")) continue;
-              const data = line.slice(5).trim();
-              if (!data || data === "[DONE]") continue;
-              let event: { type?: unknown; delta?: unknown; error?: unknown };
-              try {
-                event = JSON.parse(data) as typeof event;
-              } catch {
-                continue;
-              }
-              if (event.type === "response.output_text.delta" && typeof event.delta === "string") {
-                answer += event.delta;
-                updateAssistantText(id, assistantMessage.id, answer);
-              }
-              if (event.type === "response.failed" || event.type === "error") {
-                throw new Error("The assistant could not finish that reply.");
-              }
-            }
-            boundary = /\r?\n\r?\n/.exec(buffered);
-          }
-        };
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          consumeEvents(decoder.decode(value, { stream: true }));
-        }
-        consumeEvents(decoder.decode());
-
-        if (!answer.trim()) {
-          throw new Error("The assistant returned an empty reply. Please try again.");
-        }
-        setStates((current) => ({ ...current, [id]: "idle" }));
-      } catch (error) {
-        if (controller.signal.aborted) {
-          setConversations((current) =>
-            current.map((item) =>
-              item.id !== id
-                ? item
-                : {
-                    ...item,
-                    messages: item.messages.filter(
-                      (message) =>
-                        message.id !== assistantMessage.id || messageText(message).length > 0,
-                    ),
-                  },
-            ),
-          );
-          setStates((current) => ({ ...current, [id]: "idle" }));
-        } else {
-          setStates((current) => ({ ...current, [id]: "error" }));
-          setErrors((current) => ({
-            ...current,
-            [id]:
-              error instanceof Error
-                ? error.message
-                : "The assistant could not reply. Please try again.",
-          }));
-          setDrafts((current) => ({ ...current, [id]: text }));
-        }
-      } finally {
-        if (activeControllers.current.get(id) === controller) {
-          activeControllers.current.delete(id);
-        }
-      }
-    },
-    [conversations, states, updateAssistantText],
-  );
-
-  const sendMessage = useCallback(
-    (id: string, text: string) => {
-      void runMessage(id, text);
-    },
-    [runMessage],
-  );
-
-  const stopMessage = useCallback((id: string) => {
-    activeControllers.current.get(id)?.abort();
-  }, []);
-
-  const retryMessage = useCallback(
-    (id: string) => {
-      const conversation = conversations.find((item) => item.id === id);
-      const text = drafts[id];
-      if (!conversation || !text) return;
-      void runMessage(id, text, true);
-    },
-    [conversations, drafts, runMessage],
-  );
-
-  const value = useMemo<ChatContextValue>(
-    () => ({
-      conversations,
-      ensureConversation,
-      createConversation,
-      deleteConversation,
-      sendMessage,
-      stopMessage,
-      retryMessage,
-      requestState: (id) => states[id] ?? "idle",
-      errorFor: (id) => errors[id],
-    }),
-    [
-      conversations,
-      ensureConversation,
-      createConversation,
-      deleteConversation,
-      sendMessage,
-      stopMessage,
-      retryMessage,
-      states,
-      errors,
-    ],
-  );
-
-  return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
-}
-
-function useAssistantChat() {
-  const value = useContext(ChatContext);
-  if (!value) throw new Error("AssistantChatProvider is missing.");
-  return value;
-}
 
 const starterQuestions = [
   "What does an EEG record?",
@@ -389,6 +49,8 @@ export function ChatWorkspace({ conversationId }: { conversationId: string }) {
   } = useAssistantChat();
   const navigate = useNavigate();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const chatShellRef = useRef<HTMLDivElement>(null);
+  const [starterHovered, setStarterHovered] = useState(false);
   const conversation = conversations.find((item) => item.id === conversationId);
   const state = requestState(conversationId);
   const error = errorFor(conversationId);
@@ -441,8 +103,18 @@ export function ChatWorkspace({ conversationId }: { conversationId: string }) {
   );
 
   return (
-    <div className="chat-shell">
-      <aside className="chat-sidebar" aria-label="Conversations">
+    <>
+      <div className="chat-bg-robot" aria-hidden="true">
+        <RobotStage
+          eventSource={chatShellRef}
+          height="100%"
+          scale={1.85}
+          isHovered={starterHovered || state === "submitted" || state === "streaming"}
+          caption=""
+        />
+      </div>
+      <div ref={chatShellRef} className="chat-shell">
+        <aside className="chat-sidebar" aria-label="Conversations">
         <div className="chat-sidebar-top">
           <div>
             <p className="chat-sidebar-eyebrow">YOUR VISIT</p>
@@ -507,7 +179,7 @@ export function ChatWorkspace({ conversationId }: { conversationId: string }) {
       <div className="chat-main">
         <div className="chat-room-heading">
           <div className="chat-assistant-mark">
-            <AudioLines aria-hidden="true" className="size-5" />
+            <RobotVisorMark active={state === "submitted" || state === "streaming"} />
           </div>
           <div className="chat-room-name">
             <h3>{conversation?.title ?? "New conversation"}</h3>
@@ -527,12 +199,7 @@ export function ChatWorkspace({ conversationId }: { conversationId: string }) {
         >
           <ConversationContent className="chat-transcript-content">
             {messages.length === 0 ? (
-              <ConversationEmptyState
-                className="chat-empty-state"
-                description="Ask about the confirmed services, or choose a question below."
-                icon={<img alt="" className="chat-empty-mark" src={assistantMark} />}
-                title="How can we help?"
-              >
+              <ConversationEmptyState className="chat-empty-state">
                 <div className="chat-welcome">
                   <p className="chat-welcome-kicker">CRANIOMED INFORMATION ASSISTANT</p>
                   <h4>Clear answers about neurophysiology.</h4>
@@ -543,6 +210,8 @@ export function ChatWorkspace({ conversationId }: { conversationId: string }) {
                         className="chat-starter-button"
                         key={question}
                         onClick={() => sendMessage(conversationId, question)}
+                        onMouseEnter={() => setStarterHovered(true)}
+                        onMouseLeave={() => setStarterHovered(false)}
                         type="button"
                         variant="outline"
                       >
@@ -633,61 +302,6 @@ export function ChatWorkspace({ conversationId }: { conversationId: string }) {
         </div>
       </div>
     </div>
-  );
-}
-
-export function WebsiteAssistant() {
-  const { createConversation } = useAssistantChat();
-  const navigate = useNavigate();
-
-  const startConversation = useCallback(() => {
-    const id = createConversation();
-    void navigate({ to: "/chat/$threadId", params: { threadId: id } });
-  }, [createConversation, navigate]);
-
-  return (
-    <div className="assistant-preview">
-      <div className="assistant-preview-copy">
-        <p className="section-eyebrow">
-          <span /> A HELPFUL PLACE TO BEGIN
-        </p>
-        <h3>Questions about neurophysiology?</h3>
-        <p>
-          Start a conversation for general information about EEG, intraoperative neuromonitoring, or
-          sleep studies.
-        </p>
-        <Button
-          className="assistant-start-button"
-          onClick={startConversation}
-          type="button"
-          variant="signal"
-        >
-          Start a conversation
-          <ArrowUpRight aria-hidden="true" className="size-4" />
-        </Button>
-        <p className="assistant-privacy-line">
-          <ShieldCheck aria-hidden="true" className="size-4" /> Conversations are not saved after
-          this visit.
-        </p>
-      </div>
-      <div className="assistant-preview-lines" aria-hidden="true">
-        <div className="assistant-line assistant-line-user">
-          <span />
-        </div>
-        <div className="assistant-line assistant-line-bot">
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="assistant-line assistant-line-user">
-          <span />
-        </div>
-        <div className="assistant-line assistant-line-wave">
-          <AudioLines />
-        </div>
-        <span className="assistant-preview-node node-one" />
-        <span className="assistant-preview-node node-two" />
-      </div>
-    </div>
+    </>
   );
 }

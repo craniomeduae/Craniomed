@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { Index } from "@/routes/index";
-import { AssistantChatProvider } from "@/components/craniomed/assistant-chat";
+import { AssistantChatProvider } from "@/components/craniomed/assistant-provider";
 
 function renderWithProviders() {
   return render(
@@ -82,14 +82,26 @@ describe("Enquiry Form", () => {
   });
 
   it("submits valid form data to Google Apps Script URL, shows loading state, and resets form on confirmed success", async () => {
-    let capturedBody: any = null;
-    let capturedMethod = "";
-    let capturedHeaders: any = null;
+    type CapturedEnquiryBody = {
+      name?: string;
+      email?: string;
+      message?: string;
+      Name?: string;
+      Email?: string;
+      Message?: string;
+      date?: string;
+      Date?: string;
+    };
+    const captured: {
+      body?: CapturedEnquiryBody | undefined;
+      method?: string | undefined;
+      headers?: Record<string, string> | undefined;
+    } = {};
 
-    globalThis.fetch = vi.fn().mockImplementation(async (url: string, options: any) => {
-      capturedMethod = options?.method;
-      capturedHeaders = options?.headers;
-      capturedBody = JSON.parse(options?.body);
+    globalThis.fetch = vi.fn().mockImplementation(async (_url: string, options?: RequestInit) => {
+      captured.method = options?.method;
+      captured.headers = (options?.headers ?? {}) as Record<string, string>;
+      captured.body = JSON.parse(String(options?.body)) as CapturedEnquiryBody;
 
       // Simulate network delay to verify loading state
       await new Promise((res) => setTimeout(res, 30));
@@ -134,16 +146,16 @@ describe("Enquiry Form", () => {
     expect(messageInput.value).toBe("");
 
     // Verify submitted payload
-    expect(capturedMethod).toBe("POST");
-    expect(capturedHeaders["Content-Type"]).toBe("text/plain;charset=utf-8");
-    expect(capturedBody.name).toBe("Jane Smith");
-    expect(capturedBody.email).toBe("jane@example.com");
-    expect(capturedBody.message).toBe("Enquiry details here.");
-    expect(capturedBody.Name).toBe("Jane Smith");
-    expect(capturedBody.Email).toBe("jane@example.com");
-    expect(capturedBody.Message).toBe("Enquiry details here.");
-    expect(capturedBody.date).toBeDefined();
-    expect(capturedBody.Date).toBeDefined();
+    expect(captured.method).toBe("POST");
+    expect(captured.headers?.["Content-Type"]).toBe("text/plain;charset=utf-8");
+    expect(captured.body?.name).toBe("Jane Smith");
+    expect(captured.body?.email).toBe("jane@example.com");
+    expect(captured.body?.message).toBe("Enquiry details here.");
+    expect(captured.body?.Name).toBe("Jane Smith");
+    expect(captured.body?.Email).toBe("jane@example.com");
+    expect(captured.body?.Message).toBe("Enquiry details here.");
+    expect(captured.body?.date).toBeDefined();
+    expect(captured.body?.Date).toBeDefined();
   });
 
   it("displays a helpful error message and retains form fields if submission fails", async () => {
