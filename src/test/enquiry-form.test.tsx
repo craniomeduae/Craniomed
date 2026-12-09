@@ -255,8 +255,7 @@ describe("Enquiry Form", () => {
     expect(emailLink).toHaveTextContent("info@craniomed.me");
 
     const oldPhoneLink = idCard.querySelector('a[href="tel:+97141234567"]');
-    expect(oldPhoneLink).not.toBeNull();
-    expect(oldPhoneLink).toHaveTextContent("+971 4 123 4567");
+    expect(oldPhoneLink).toBeNull();
 
     const phoneLink = idCard.querySelector('a[href="tel:+971543850963"]');
     expect(phoneLink).not.toBeNull();

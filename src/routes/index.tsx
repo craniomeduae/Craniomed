@@ -771,9 +771,6 @@ export function Index() {
                 <div>
                   <span>COORDINATION PHONE</span>
                   <strong>
-                    <a href="tel:+97141234567">+971 4 123 4567</a>
-                  </strong>
-                  <strong>
                     <a href="tel:+971543850963">+971 54 385 0963</a>
                   </strong>
                 </div>
@@ -833,7 +830,6 @@ export function Index() {
                     </div>
                     <div>
                       <span>PHONE</span>
-                      <strong>+971 4 123 4567</strong>
                       <strong>+971 54 385 0963</strong>
                     </div>
                     <div>
