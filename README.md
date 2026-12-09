@@ -1,26 +1,29 @@
-# Pixel Perfect Promise
+# CRANIOMED Website
 
-Implement exactly the screenshot and nothing else
+Web application for **CRANIOMED — Neurophysiology Solutions** (`info@craniomed.me` | `+971 54 385 0963`), covering hospital-grade neurodiagnostic services, **Craniomed Academy** (`/academy`), enquiry forms, and an interactive visitor assistant (`/chat/$threadId`).
 
-This project was built with [Lovable](https://lovable.dev).
+## Stack
 
-**Live app**: https://pixel-perfect-promise-0271.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6798e535-db11-49b5-a4d3-fae989333a6d).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitLab and your changes sync back into Lovable, ready for your next prompt.
+- **Framework:** TanStack Start + React 19 + TypeScript + Vite
+- **Styling & UI:** Tailwind CSS v4, GSAP, Three.js / React Three Fiber
+- **Server:** Nitro (`node-server` preset)
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requirements: Node.js and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+git clone https://gitlab.com/ajaygopan/craniomed_website.git
+cd craniomed_website
+npm install
 npm run dev
+```
+
+## Scripts
+
+```sh
+npm run dev      # Start development server
+npm run build    # Build production client & Nitro SSR server (.output/)
+npm run start    # Run production server (node .output/server/index.mjs)
+npm test         # Run Vitest unit & component tests
 ```
